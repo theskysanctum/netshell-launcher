@@ -367,7 +367,7 @@
       });
       var api = NS.bridge();
       if (api) {
-        api.setPinned(state.apps.pinned ? state.apps.pinned.join('\n') : state.pinned.join('\n'));
+        api.setPinned(state.pinned.join('\n'));
       }
       closeModal();
       renderApps();
