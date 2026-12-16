@@ -11,6 +11,10 @@
 <div id="backdrop" aria-hidden="true"></div>
 
 <div id="shell">
+  <button id="netstarButton" class="netstar-banner" type="button" aria-label="Open NetStar menu">
+    <img class="netstar-logo" src="netstar.svg" alt="NetStar">
+  </button>
+
   <header class="top">
     <div class="clock-block">
       <div class="brand">NETSHELL</div>
@@ -28,43 +32,6 @@
       </button>
     </div>
   </header>
-
-  <section class="tiles" aria-label="NetShell apps">
-    <button id="phone2netTile" class="tile phone2net" type="button" aria-label="Open Phone2Net app or its download page">
-      <span class="tile-icon phone2net-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <rect x="8.8" y="8.2" width="6.4" height="5.3" rx="0.8" fill="#ffffff"></rect>
-          <path d="M10.4 8.2V6.4M13.6 8.2V6.4M12 13.5V16.8" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" fill="none"></path>
-        </svg>
-      </span>
-      <span class="tile-title">Phone2Net</span>
-      <span id="phone2netSubtitle" class="tile-sub">USB network sharing</span>
-    </button>
-
-    <button id="netconnectTile" class="tile netconnect" type="button" aria-label="Open NetConnect app or its download page">
-      <span class="tile-icon netconnect-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <path d="M13.68 3.36L6.72 13.44H11.04L9.6 20.88L17.28 10.08H12.48Z" fill="currentColor"></path>
-        </svg>
-      </span>
-      <span class="tile-title">NetConnect</span>
-      <span id="netconnectSubtitle" class="tile-sub">Connect to your computer</span>
-    </button>
-
-    <button id="escapesTile" class="tile escapes" type="button" aria-label="Open NetShell Escapes app or its download page">
-      <span class="tile-icon escapes-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <rect x="3.5" y="5" width="17" height="14" rx="2.5" fill="none" stroke="#ffffff" stroke-width="1.8"></rect>
-          <circle cx="8.5" cy="10" r="1.5" fill="#ffffff"></circle>
-          <path d="M4.5 16.5l4.5-3.8 3.2 2.8 2.6-2 4.7 3" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
-        </svg>
-      </span>
-      <span class="tile-text">
-        <span class="tile-title">Escapes</span>
-        <span id="escapesSubtitle" class="tile-sub">Wallpapers for your home screen</span>
-      </span>
-    </button>
-  </section>
 
   <section class="apps">
     <div class="apps-head">
