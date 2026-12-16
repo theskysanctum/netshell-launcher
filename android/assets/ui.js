@@ -11,17 +11,65 @@
     return NS.els;
   }
 
-  function renderTiles() {
+  var NETSTAR_ITEMS = [
+    {
+      label: 'Adapter',
+      tile: 'phone2net',
+      icon: 'phone2net-icon',
+      svg: '<svg viewBox="0 0 24 24"><rect x="8.8" y="8.2" width="6.4" height="5.3" rx="0.8" fill="#ffffff"></rect><path d="M10.4 8.2V6.4M13.6 8.2V6.4M12 13.5V16.8" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" fill="none"></path></svg>'
+    },
+    {
+      label: 'Escapes',
+      tile: 'escapes',
+      icon: 'escapes-icon',
+      svg: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5" fill="none" stroke="#ffffff" stroke-width="1.8"></rect><circle cx="8.5" cy="10" r="1.5" fill="#ffffff"></circle><path d="M4.5 16.5l4.5-3.8 3.2 2.8 2.6-2 4.7 3" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
+    },
+    {
+      label: 'Remote',
+      tile: 'netconnect',
+      icon: 'netconnect-icon',
+      svg: '<svg viewBox="0 0 24 24"><path d="M13.68 3.36L6.72 13.44H11.04L9.6 20.88L17.28 10.08H12.48Z" fill="currentColor"></path></svg>'
+    }
+  ];
+
+  function openNetStarMenu() {
     var state = NS.state;
-    els().phone2netSubtitle.textContent = state.phone2netInstalled
-      ? 'USB network sharing'
-      : 'Not installed \u00b7 Get app';
-    els().netconnectSubtitle.textContent = state.netconnectInstalled
-      ? 'Connect to your computer'
-      : 'Not installed \u00b7 Get app';
-    els().escapesSubtitle.textContent = state.escapesInstalled
-      ? 'Wallpapers for your home screen'
-      : 'Not installed \u00b7 Get app';
+    state.modal = 'netstar';
+    var parts = buildModal('NetStar', {
+      footer: [{ label: 'Done', onClick: closeModal }]
+    });
+    var list = document.createElement('div');
+    list.className = 'app-list netstar-menu';
+
+    NETSTAR_ITEMS.forEach(function (item) {
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'app-row';
+      row.setAttribute('aria-label', item.label);
+
+      var label = document.createElement('span');
+      label.className = 'app-row-label';
+      label.textContent = item.label;
+
+      var icon = document.createElement('span');
+      icon.className = 'app-row-icon netstar-app-icon ' + item.icon;
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = item.svg;
+
+      row.appendChild(label);
+      row.appendChild(icon);
+      row.addEventListener('click', function () {
+        var api = NS.bridge();
+        closeModal();
+        if (api) {
+          api.openTile(item.tile);
+        }
+      });
+      list.appendChild(row);
+    });
+
+    parts.body.appendChild(list);
+    showModal(parts);
   }
 
   function renderApps() {
@@ -319,7 +367,7 @@
       });
       var api = NS.bridge();
       if (api) {
-        api.setPinned(state.pinned.join('\n'));
+        api.setPinned(state.apps.pinned ? state.apps.pinned.join('\n') : state.pinned.join('\n'));
       }
       closeModal();
       renderApps();
@@ -430,31 +478,13 @@
   }
 
   function bindStatic() {
+    els().netstarButton.addEventListener('click', openNetStarMenu);
     els().themeButton.addEventListener('click', openThemeModal);
     els().settingsButton.addEventListener('click', openSettingsModal);
     els().addAppsButton.addEventListener('click', openAddAppsModal);
     els().emptyHome.addEventListener('click', openAddAppsModal);
-    els().phone2netTile.addEventListener('click', function () {
-      var api = NS.bridge();
-      if (api) {
-        api.openTile('phone2net');
-      }
-    });
-    els().netconnectTile.addEventListener('click', function () {
-      var api = NS.bridge();
-      if (api) {
-        api.openTile('netconnect');
-      }
-    });
-    els().escapesTile.addEventListener('click', function () {
-      var api = NS.bridge();
-      if (api) {
-        api.openTile('escapes');
-      }
-    });
   }
 
-  NS.renderTiles = renderTiles;
   NS.renderApps = renderApps;
   NS.closeModal = closeModal;
   NS.openSettingsModal = openSettingsModal;
