@@ -95,7 +95,7 @@ request and uploads the APK as the `netstar-launcher` artifact.
 ## Project layout
 
 - `android/assets/index.html` — the WebView page: NetStar banner, header, home apps list, modal root.
-- `android/assets/netstar.svg` — the NetStar banner picture.
+- `android/assets/netstar.png` — the NetStar banner picture.
 - `android/assets/style.css` — all layout and styling. Colours use CSS variables set by the theme.
 - `android/assets/theme.js` — the 128 palette colours and colour maths.
 - `android/assets/ui.js` — rendering, NetStar menu, Add apps picker, theme picker, Settings, long-press menu.
