@@ -258,7 +258,15 @@ Start-Sleep -Seconds 2
 
 Write-Step 'Installing NetShell Launcher'
 Invoke-Native $adb @('-e', 'install', '-r', $apk)
+& $adb -e shell wm dismiss-keyguard | Out-Null
+# Make NetShell Launcher the emulator's home app, so Home opens it instead of the stock launcher.
+& $adb -e shell cmd role add-role-holder android.app.role.HOME com.netshell.launcher | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    & $adb -e shell cmd package set-home-activity com.netshell.launcher/.MainActivity | Out-Null
+}
 Invoke-Native $adb @('-e', 'shell', 'am', 'start', '-n', 'com.netshell.launcher/.MainActivity')
+Start-Sleep -Seconds 2
+& $adb -e shell input keyevent KEYCODE_HOME | Out-Null
 
 Write-Host ''
 Write-Host 'NetShell Launcher is open in the emulator window.' -ForegroundColor Green
