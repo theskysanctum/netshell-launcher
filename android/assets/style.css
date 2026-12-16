@@ -720,3 +720,52 @@ button {
 .settings-action:active {
   background: rgba(var(--accent-rgb), 0.2);
 }
+
+/* Escapes live wallpaper ------------------------------------------------------------------- */
+
+/* While an Escapes live wallpaper is set, the phone wallpaper shows through the home window
+   and the tiles, app rows and dialogs sit on it as dark glass panels. */
+
+html.show-wallpaper,
+html.show-wallpaper body {
+  background: transparent;
+}
+
+html.show-wallpaper #backdrop {
+  display: none;
+}
+
+html.show-wallpaper .tile {
+  background: linear-gradient(135deg, rgba(var(--tile-rgb), 0.34), rgba(10, 13, 18, 0.5));
+  border-color: rgba(var(--tile-rgb), 0.45);
+}
+
+html.show-wallpaper .tile:active {
+  background: linear-gradient(135deg, rgba(var(--tile-rgb), 0.5), rgba(10, 13, 18, 0.62));
+}
+
+html.show-wallpaper .round-button,
+html.show-wallpaper .add-button {
+  background: rgba(var(--accent-rgb), 0.22);
+}
+
+html.show-wallpaper .app-row {
+  background: rgba(10, 13, 18, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+html.show-wallpaper .app-row:active {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+html.show-wallpaper .empty {
+  background: rgba(10, 13, 18, 0.45);
+}
+
+html.show-wallpaper .modal-overlay {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+html.show-wallpaper .modal-card {
+  background: rgba(13, 17, 24, 0.88);
+}
