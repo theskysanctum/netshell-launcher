@@ -1,84 +1,84 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
-  <title>NetShell Launcher</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>NetShell Launcher</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="backdrop"></div>
+<div id="backdrop" aria-hidden="true"></div>
 
-  <main id="shell">
-    <header class="top">
-      <div class="clock-block">
-        <div class="brand">NETSHELL</div>
-        <div class="clock" id="clock">--:--</div>
-        <div class="date" id="date"></div>
-      </div>
-      <div class="header-actions">
-        <button class="round-button" id="themeButton" type="button" aria-label="Theme colour">
-          <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </button>
-        <button class="round-button settings-button" id="settingsButton" type="button" aria-label="Settings">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.62l-1.92-3.32a.49.49 0 0 0-.6-.21l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.6.21L2.73 8.86a.49.49 0 0 0 .12.62l2.03 1.58c-.05.3-.07.63-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.62l1.92 3.32c.12.22.39.3.6.21l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.48 0 .6-.21l1.92-3.32a.49.49 0 0 0-.12-.62l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"></path>
-          </svg>
-        </button>
-      </div>
-    </header>
-
-    <section class="tiles" aria-label="NetShell apps">
-      <button class="tile phone2net" id="phone2netTile" type="button">
-        <span class="tile-icon phone2net-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path fill="#ffffff" d="M7.5 3.5h3v3h-3zm6 0h3v3h-3zM6 6.5h12a2 2 0 0 1 2 2v3a8 8 0 0 1-16 0v-3a2 2 0 0 1 2-2zm6 9v3.5"></path>
-            <path fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" d="M12 15.5v4"></path>
-          </svg>
-        </span>
-        <span class="tile-title">Phone2Net</span>
-        <span class="tile-sub" id="phone2netSubtitle">USB network sharing</span>
+<div id="shell">
+  <header class="top">
+    <div class="clock-block">
+      <div class="brand">NETSHELL</div>
+      <div id="clock" class="clock">--:--</div>
+      <div id="date" class="date"></div>
+    </div>
+    <div class="header-actions">
+      <button id="themeButton" class="round-button" type="button" aria-label="Change theme colour">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       </button>
-
-      <button class="tile netconnect" id="netconnectTile" type="button">
-        <span class="tile-icon netconnect-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d="M13.68 3.36L6.72 13.44H11.04L9.6 20.88L17.28 10.08H12.48Z" fill="currentColor"></path>
-          </svg>
-        </span>
-        <span class="tile-title">NetConnect</span>
-        <span class="tile-sub" id="netconnectSubtitle">Connect to your computer</span>
+      <button id="settingsButton" class="round-button settings-button" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z" fill="currentColor"></path>
+        </svg>
       </button>
-    </section>
+    </div>
+  </header>
 
-    <section class="apps" aria-label="Home apps">
-      <div class="apps-head">
-        <span class="apps-label">HOME APPS</span>
-        <button class="add-button" id="addAppsButton" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"></path></svg>
-          Add apps
-        </button>
-      </div>
+  <section class="tiles" aria-label="NetShell apps">
+    <button id="phone2netTile" class="tile phone2net" type="button" aria-label="Open Phone2Net app or its download page">
+      <span class="tile-icon phone2net-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <rect x="8.8" y="8.2" width="6.4" height="5.3" rx="0.8" fill="#ffffff"></rect>
+          <path d="M10.4 8.2V6.4M13.6 8.2V6.4M12 13.5V16.8" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" fill="none"></path>
+        </svg>
+      </span>
+      <span class="tile-title">Phone2Net</span>
+      <span id="phone2netSubtitle" class="tile-sub">USB network sharing</span>
+    </button>
 
-      <div class="app-list" id="appList"></div>
+    <button id="netconnectTile" class="tile netconnect" type="button" aria-label="Open NetConnect app or its download page">
+      <span class="tile-icon netconnect-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M13.68 3.36L6.72 13.44H11.04L9.6 20.88L17.28 10.08H12.48Z" fill="currentColor"></path>
+        </svg>
+      </span>
+      <span class="tile-title">NetConnect</span>
+      <span id="netconnectSubtitle" class="tile-sub">Connect to your computer</span>
+    </button>
+  </section>
 
-      <button class="empty" id="emptyHome" type="button">
-        <span class="empty-plus" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"></path></svg>
-        </span>
-        <span class="empty-title">Add your apps</span>
-        <span class="empty-hint">Pick the apps you use most. They show here, under the NetShell tiles.</span>
+  <section class="apps">
+    <div class="apps-head">
+      <span class="apps-label">HOME APPS</span>
+      <button id="addAppsButton" class="add-button" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z" fill="currentColor"></path></svg>
+        Add apps
       </button>
-    </section>
+    </div>
 
-    <div class="bottom-space"></div>
-  </main>
+    <div id="appList" class="app-list"></div>
 
-  <div id="modalRoot"></div>
+    <button id="emptyHome" class="empty" type="button">
+      <span class="empty-plus" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z" fill="currentColor"></path></svg>
+      </span>
+      <span class="empty-title">No home apps yet</span>
+      <span class="empty-hint">Tap Add apps to choose apps for this screen.</span>
+    </button>
+  </section>
 
-  <script src="theme.js"></script>
-  <script src="ui.js"></script>
-  <script src="data.js"></script>
+  <div class="bottom-space"></div>
+</div>
+
+<div id="modalRoot"></div>
+
+<script src="theme.js"></script>
+<script src="ui.js"></script>
+<script src="data.js"></script>
 </body>
 </html>
