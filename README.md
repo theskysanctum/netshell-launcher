@@ -28,6 +28,12 @@ the tiles are only the apps you add yourself. There is no app drawer.
   (16 colour families, each in 8 tones). One colour sets the accent and a deeper secondary; the
   shades, glows and gradients come from that colour, and the backdrop stays black. The choice is
   saved on the phone.
+- **Settings.** Tap the gear in the top right to open Settings. Turn on **Allow notifications** to let
+  NetShell show notifications pushed to it, and tap **Send test notification** to check. Android 13
+  and newer asks for notification permission the first time.
+- **Cached app list.** The app list and icons are built once and kept in memory. Returning Home
+  reuses them without rebuilding rows; the list refreshes only after an app is installed, removed
+  or replaced.
 - **Clock and date** at the top. Back closes an open dialog, then stays on the home screen.
 
 ## Install
@@ -84,12 +90,15 @@ request and uploads the APK as the `netshell-launcher` artifact.
 - `android/assets/index.html` — the WebView page: header, two tiles, home apps list, modal root.
 - `android/assets/style.css` — all layout and styling. Colours use CSS variables set by the theme.
 - `android/assets/theme.js` — the 128 palette colours and colour maths.
-- `android/assets/ui.js` — rendering, Add apps picker, theme picker and long-press menu.
-- `android/assets/data.js` — Android bridge calls, pinned data, clock and startup.
+- `android/assets/ui.js` — rendering, Add apps picker, theme picker, Settings, long-press menu.
+- `android/assets/data.js` — Android bridge calls, cached data, clock and startup.
 - `android/src/com/netshell/launcher/MainActivity.java` — WebView host and JavaScript bridge:
-  app list with icons, pinned list storage, palette storage, tile launches, app info, uninstall.
+  cached app list with icons, pinned list storage, palette storage, tile launches, app info,
+  uninstall, notification permission and test notification.
+- `android/src/com/netshell/launcher/Notifications.java` — notification channel and posting.
+- `android/src/com/netshell/launcher/NotificationReceiver.java` — accepts pushed notifications.
 - `android/AndroidManifest.xml` — `HOME` role, launcher entry, package visibility for the two
-  NetShell apps and the permission that opens the system uninstall screen.
+  NetShell apps, notification permission and the permission that opens the system uninstall screen.
 - `android/res/` — app icon, dark window style and colours. No native screen layouts.
 - `scripts/build-android.sh` — SDK-only build script.
 - `scripts/setup-windows.ps1` — one-step Windows setup: installs JDK, Android SDK and emulator,
@@ -104,6 +113,17 @@ request and uploads the APK as the `netshell-launcher` artifact.
   storage and does not need network permissions. The WebView loads only files from the APK's
   assets; web links open in the phone's browser.
 - Pinned home apps and the theme colour are stored in the launcher's own preferences (`home`).
-- The WebView bridge is exposed as `window.NetShell`. Methods: `getApps`, `getPinned`, `setPinned`,
-  `getPalette`, `setPalette`, `isInstalled`, `is24Hour`, `openTile`, `launchApp`, `appInfo`,
-  `uninstall`, `toast`.
+- The WebView bridge is exposed as `window.NetShell`. Methods: `getApps`, `getAppsVersion`,
+  `getPinned`, `setPinned`, `getPalette`, `setPalette`, `isInstalled`, `is24Hour`, `openTile`,
+  `launchApp`, `appInfo`, `uninstall`, `toast`, `notificationsEnabled`,
+  `requestNotificationPermission`, `openNotificationSettings`, `sendTestNotification`.
+- Push a notification from adb or another NetShell app (the notification appears only after the
+  user allows notifications in Settings):
+
+  ```sh
+  adb shell am broadcast -n com.netshell.launcher/.NotificationReceiver \
+    -a com.netshell.launcher.PUSH_NOTIFICATION --es title NetConnect --es text "Connected to your computer"
+  ```
+
+  From another app, send the `com.netshell.launcher.PUSH_NOTIFICATION` intent with
+  `setPackage("com.netshell.launcher")` and the string extras `title` and `text` (or `message`).
