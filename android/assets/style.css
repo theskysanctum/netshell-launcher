@@ -1,6 +1,8 @@
 :root {
   --accent: #38bdf8;
   --accent-rgb: 56, 189, 248;
+  --accent-fill: #0674a6;
+  --accent-fill-rgb: 6, 116, 166;
   --secondary: #0284c7;
   --secondary-rgb: 2, 132, 199;
   --bg: #000000;
@@ -198,19 +200,24 @@ button {
 }
 
 .phone2net-icon {
-  background: linear-gradient(315deg, #1d4ed8, #3b82f6);
+  background: linear-gradient(315deg, var(--accent-fill), var(--accent));
 }
 
 .netconnect-icon {
-  background: #0e2c3d;
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(var(--secondary-rgb), 0.35);
+  border: 1px solid rgba(var(--accent-rgb), 0.55);
   padding: 9px;
+  color: var(--accent);
 }
 
 .tile-icon svg {
   width: 24px;
   height: 24px;
   display: block;
+}
+
+.netconnect-icon svg path {
+  fill: currentColor;
 }
 
 .tile-title {
