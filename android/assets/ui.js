@@ -19,6 +19,9 @@
     els().netconnectSubtitle.textContent = state.netconnectInstalled
       ? 'Connect to your computer'
       : 'Not installed \u00b7 Get app';
+    els().escapesSubtitle.textContent = state.escapesInstalled
+      ? 'Wallpapers for your home screen'
+      : 'Not installed \u00b7 Get app';
   }
 
   function renderApps() {
