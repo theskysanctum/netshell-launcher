@@ -23,6 +23,7 @@
         </intent>
         <package android:name="com.netshell.netconnect" />
         <package android:name="com.example.usbnetworkadapter" />
+        <package android:name="com.netshell.escapes" />
     </queries>
 
     <application
