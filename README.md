@@ -12,14 +12,17 @@ NetConnect and Escapes. Below the tiles are only the apps you add yourself. Ther
 
 - **Works as the home screen.** It declares the `HOME` role, so Android can use it in place of the
   stock launcher.
-- **Direct tiles.** The tiles open Phone2Net, NetConnect and Escapes. If Phone2Net or NetConnect
-  is not installed, its tile opens that app's release page. The Escapes tile opens the NetShell
-  Escapes project page; Escapes is the Windows wallpaper program and has no Android app yet. The
-  launcher does not copy their screens, status checks or pairing logic; each app stays separate
-  and handles its own work.
+- **Direct tiles.** The tiles open Phone2Net, NetConnect and Escapes. If an app is not installed,
+  its tile opens that app's release page. The Escapes tile opens the NetShell Escapes Android app
+  (`com.netshell.escapes`), which holds the HTML and video wallpaper library and applies them as
+  the phone wallpaper. The launcher does not copy their screens, status checks or pairing logic;
+  each app stays separate and handles its own work.
   - Phone2Net: <https://github.com/theskysanctum/Phone2Net>
   - NetConnect (repository `netshell-connect`): <https://github.com/theskysanctum/netshell-connect>
-  - Escapes (repository `netshell-escapes`): <https://github.com/theskysanctum/netshell-escapes>
+  - Escapes (Android app `netshell-escapes-android`): <https://github.com/theskysanctum/netshell-escapes-android/releases/latest>
+- **Escapes wallpaper behind home.** While the NetShell Escapes live wallpaper is set as the phone
+  wallpaper, the home window turns transparent and the tiles, app rows and dialogs sit on it as
+  dark glass panels. With any other wallpaper the launcher stays dark and opaque.
 - **Home apps.** Tap **Add apps** to open a checklist of the phone's launchable apps. Tick the apps
   you want and tap **Done**. They appear in a list below the tiles, with the app icon on the right.
   - Tap an app to open it.
@@ -48,8 +51,8 @@ adb install -r android/NetShellLauncher.apk
 ```
 
 Then press Home and choose **NetShell Launcher** as the default home app (Settings → Apps → Default
-apps → Home app on most phones). NetConnect and Phone2Net are optional installs. Each top tile opens
-the app when it is installed, or the release page when it is not.
+apps → Home app on most phones). NetConnect, Phone2Net and NetShell Escapes are optional installs.
+Each top tile opens the app when it is installed, or the release page when it is not.
 
 ## Run on Windows (one step)
 
@@ -100,7 +103,7 @@ request and uploads the APK as the `netshell-launcher` artifact.
   uninstall, notification permission and test notification.
 - `android/src/com/netshell/launcher/Notifications.java` — notification channel and posting.
 - `android/src/com/netshell/launcher/NotificationReceiver.java` — accepts pushed notifications.
-- `android/AndroidManifest.xml` — `HOME` role, launcher entry, package visibility for the two
+- `android/AndroidManifest.xml` — `HOME` role, launcher entry, package visibility for the
   NetShell apps, notification permission and the permission that opens the system uninstall screen.
 - `android/res/` — app icon, dark window style and colours. No native screen layouts.
 - `scripts/build-android.sh` — SDK-only build script.
@@ -111,14 +114,18 @@ request and uploads the APK as the `netshell-launcher` artifact.
 
 - The launcher uses package `com.netshell.launcher`.
 - NetConnect is queried as `com.netshell.netconnect`; Phone2Net is queried as
-  `com.example.usbnetworkadapter` (Phone2Net's existing application ID).
+  `com.example.usbnetworkadapter` (Phone2Net's existing application ID); NetShell Escapes is
+  queried as `com.netshell.escapes`.
+- When the current live wallpaper belongs to `com.netshell.escapes`, the launcher makes its
+  window transparent so the wallpaper shows behind the glass tiles (`show-wallpaper` class on the
+  page). It checks again every time Home is shown.
 - The launcher opens each app through its normal launcher intent. It does not read another app's
   storage and does not need network permissions. The WebView loads only files from the APK's
   assets; web links open in the phone's browser.
 - Pinned home apps and the theme colour are stored in the launcher's own preferences (`home`).
 - The WebView bridge is exposed as `window.NetShell`. Methods: `getApps`, `getAppsVersion`,
-  `getPinned`, `setPinned`, `getPalette`, `setPalette`, `isInstalled`, `is24Hour`, `openTile`,
-  `launchApp`, `appInfo`, `uninstall`, `toast`, `notificationsEnabled`,
+  `getPinned`, `setPinned`, `getPalette`, `setPalette`, `isInstalled`, `isEscapesWallpaperActive`,
+  `is24Hour`, `openTile`, `launchApp`, `appInfo`, `uninstall`, `toast`, `notificationsEnabled`,
   `requestNotificationPermission`, `openNotificationSettings`, `sendTestNotification`.
 - Push a notification from adb or another NetShell app (the notification appears only after the
   user allows notifications in Settings):
