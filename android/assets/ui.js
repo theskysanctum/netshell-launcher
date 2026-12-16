@@ -343,8 +343,92 @@
     showModal(parts);
   }
 
+  function openSettingsModal() {
+    var state = NS.state;
+    var api = NS.bridge();
+    var enabled = false;
+    if (api) {
+      try {
+        enabled = !!api.notificationsEnabled();
+      } catch (error) {
+        enabled = false;
+      }
+    }
+
+    state.modal = 'settings';
+    var parts = buildModal('Settings', {
+      footer: [{ label: 'Done', onClick: closeModal }]
+    });
+
+    var section = document.createElement('div');
+    section.className = 'settings-section';
+    section.textContent = 'NOTIFICATIONS';
+    parts.body.appendChild(section);
+
+    var row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'settings-row';
+    row.setAttribute('role', 'switch');
+    row.setAttribute('aria-checked', enabled ? 'true' : 'false');
+
+    var text = document.createElement('span');
+    text.className = 'settings-text';
+    var title = document.createElement('span');
+    title.className = 'settings-title';
+    title.textContent = 'Allow notifications';
+    var hint = document.createElement('span');
+    hint.className = 'settings-hint';
+    hint.textContent = 'Let NetShell show notifications pushed to this home screen.';
+    text.appendChild(title);
+    text.appendChild(hint);
+
+    var toggle = document.createElement('span');
+    toggle.className = 'switch';
+    toggle.setAttribute('aria-hidden', 'true');
+
+    row.appendChild(text);
+    row.appendChild(toggle);
+    row.addEventListener('click', function () {
+      if (!api) {
+        return;
+      }
+      if (enabled) {
+        api.openNotificationSettings();
+      } else {
+        api.requestNotificationPermission();
+      }
+    });
+    parts.body.appendChild(row);
+
+    var note = document.createElement('div');
+    note.className = 'settings-note';
+    note.textContent = enabled
+      ? 'Notifications are on. Tap the switch to change them in Android settings.'
+      : 'Turn this on to allow notifications from NetShell and its apps.';
+    parts.body.appendChild(note);
+
+    var test = document.createElement('button');
+    test.type = 'button';
+    test.className = 'settings-action';
+    test.textContent = 'Send test notification';
+    test.addEventListener('click', function () {
+      if (!api) {
+        return;
+      }
+      if (!enabled) {
+        api.toast('Turn on notifications first.');
+        return;
+      }
+      api.sendTestNotification();
+    });
+    parts.body.appendChild(test);
+
+    showModal(parts);
+  }
+
   function bindStatic() {
     els().themeButton.addEventListener('click', openThemeModal);
+    els().settingsButton.addEventListener('click', openSettingsModal);
     els().addAppsButton.addEventListener('click', openAddAppsModal);
     els().emptyHome.addEventListener('click', openAddAppsModal);
     els().phone2netTile.addEventListener('click', function () {
@@ -364,5 +448,6 @@
   NS.renderTiles = renderTiles;
   NS.renderApps = renderApps;
   NS.closeModal = closeModal;
+  NS.openSettingsModal = openSettingsModal;
   NS.bindStatic = bindStatic;
 })(window.NS);
