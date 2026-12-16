@@ -1,18 +1,11 @@
 (function (NS) {
   'use strict';
 
-  var PHONE2NET_PACKAGE = 'com.example.usbnetworkadapter';
-  var NETCONNECT_PACKAGE = 'com.netshell.netconnect';
-  var ESCAPES_PACKAGE = 'com.netshell.escapes';
-
   NS.state = {
     palette: NS.DEFAULT_PALETTE,
     apps: [],
     appsVersion: -1,
     pinned: [],
-    phone2netInstalled: false,
-    netconnectInstalled: false,
-    escapesInstalled: false,
     wallpaperActive: false,
     is24Hour: false,
     modal: null,
@@ -39,7 +32,6 @@
     var result = {
       appsChanged: false,
       pinnedChanged: false,
-      tilesChanged: false,
       paletteChanged: false,
       wallpaperChanged: false
     };
@@ -102,33 +94,6 @@
       result.pinnedChanged = true;
     }
 
-    var nowPhone2Net = false;
-    var nowNetConnect = false;
-    var nowEscapes = false;
-    try {
-      nowPhone2Net = !!api.isInstalled(PHONE2NET_PACKAGE);
-    } catch (error) {
-      nowPhone2Net = false;
-    }
-    try {
-      nowNetConnect = !!api.isInstalled(NETCONNECT_PACKAGE);
-    } catch (error) {
-      nowNetConnect = false;
-    }
-    try {
-      nowEscapes = !!api.isInstalled(ESCAPES_PACKAGE);
-    } catch (error) {
-      nowEscapes = false;
-    }
-    if (nowPhone2Net !== state.phone2netInstalled ||
-        nowNetConnect !== state.netconnectInstalled ||
-        nowEscapes !== state.escapesInstalled) {
-      state.phone2netInstalled = nowPhone2Net;
-      state.netconnectInstalled = nowNetConnect;
-      state.escapesInstalled = nowEscapes;
-      result.tilesChanged = true;
-    }
-
     var nowWallpaper = false;
     try {
       nowWallpaper = api.isEscapesWallpaperActive ? !!api.isEscapesWallpaperActive() : false;
@@ -180,7 +145,7 @@
     }
   };
 
-  /** Shows the phone wallpaper behind glass tiles while an Escapes live wallpaper is set. */
+  /** Shows the phone wallpaper behind glass panels while an Escapes live wallpaper is set. */
   NS.applyWallpaperMode = function (active) {
     document.documentElement.classList.toggle('show-wallpaper', !!active);
     document.body.classList.toggle('show-wallpaper', !!active);
@@ -194,9 +159,6 @@
     }
     if (changes.paletteChanged || changes.appsChanged) {
       NS.applyTheme(NS.state.palette, NS.els.backdrop);
-    }
-    if (changes.tilesChanged) {
-      NS.renderTiles();
     }
     if (changes.appsChanged || changes.pinnedChanged) {
       NS.renderApps();
@@ -225,12 +187,7 @@
     NS.els.date = NS.$('date');
     NS.els.themeButton = NS.$('themeButton');
     NS.els.settingsButton = NS.$('settingsButton');
-    NS.els.phone2netTile = NS.$('phone2netTile');
-    NS.els.netconnectTile = NS.$('netconnectTile');
-    NS.els.escapesTile = NS.$('escapesTile');
-    NS.els.phone2netSubtitle = NS.$('phone2netSubtitle');
-    NS.els.netconnectSubtitle = NS.$('netconnectSubtitle');
-    NS.els.escapesSubtitle = NS.$('escapesSubtitle');
+    NS.els.netstarButton = NS.$('netstarButton');
     NS.els.addAppsButton = NS.$('addAppsButton');
     NS.els.emptyHome = NS.$('emptyHome');
     NS.els.appList = NS.$('appList');
@@ -249,7 +206,6 @@
     NS.refreshData();
     NS.applyWallpaperMode(NS.state.wallpaperActive);
     NS.applyTheme(NS.state.palette, NS.els.backdrop);
-    NS.renderTiles();
     NS.renderApps();
     NS.updateClock();
     setInterval(NS.updateClock, 1000);
