@@ -153,7 +153,7 @@ $aapt2 = Join-Path $buildToolsDir 'aapt2.exe'
 $resZip = Join-Path $out 'res.zip'
 Invoke-Native $aapt2 @('compile', '--dir', (Join-Path $RepoRoot 'android\res'), '-o', $resZip)
 $baseApk = Join-Path $out 'base.apk'
-Invoke-Native $aapt2 @('link', '-o', $baseApk, '-I', $androidJar, '--manifest', (Join-Path $RepoRoot 'android\AndroidManifest.xml'), '--java', $gen, '--min-sdk-version', '26', '--target-sdk-version', '34', $resZip)
+Invoke-Native $aapt2 @('link', '-o', $baseApk, '-I', $androidJar, '--manifest', (Join-Path $RepoRoot 'android\AndroidManifest.xml'), '--java', $gen, '-A', (Join-Path $RepoRoot 'android\assets'), '--min-sdk-version', '26', '--target-sdk-version', '34', $resZip)
 
 $javaFiles = @()
 $javaFiles += Get-ChildItem -Path (Join-Path $RepoRoot 'android\src') -Recurse -Filter '*.java' | ForEach-Object { $_.FullName }
