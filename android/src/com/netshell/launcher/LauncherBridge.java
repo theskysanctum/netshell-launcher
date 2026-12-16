@@ -50,6 +50,11 @@ final class LauncherBridge {
     }
 
     @JavascriptInterface
+    public boolean isEscapesWallpaperActive() {
+        return host.isEscapesWallpaperActive();
+    }
+
+    @JavascriptInterface
     public boolean is24Hour() {
         return DateFormat.is24HourFormat(host);
     }
