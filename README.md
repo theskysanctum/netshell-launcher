@@ -5,18 +5,21 @@ A simple Android home screen for the NetShell family. The whole screen is one lo
 bridge to Android. Layout, colours and dialogs live in `android/assets`, so changes to the look
 need no native Android XML.
 
-It keeps Phone2Net and NetConnect as separate apps, with a direct tile for each at the top. Below
-the tiles are only the apps you add yourself. There is no app drawer.
+It keeps Phone2Net and NetConnect as separate apps, with direct tiles at the top for Phone2Net,
+NetConnect and Escapes. Below the tiles are only the apps you add yourself. There is no app drawer.
 
 ## What it does
 
 - **Works as the home screen.** It declares the `HOME` role, so Android can use it in place of the
   stock launcher.
-- **Two direct tiles.** One tile opens Phone2Net and one opens NetConnect. If an app is not
-  installed, its tile opens that app's release page. The launcher does not copy their screens,
-  status checks or pairing logic; each app stays separate and handles its own work.
+- **Direct tiles.** The tiles open Phone2Net, NetConnect and Escapes. If Phone2Net or NetConnect
+  is not installed, its tile opens that app's release page. The Escapes tile opens the NetShell
+  Escapes project page; Escapes is the Windows wallpaper program and has no Android app yet. The
+  launcher does not copy their screens, status checks or pairing logic; each app stays separate
+  and handles its own work.
   - Phone2Net: <https://github.com/theskysanctum/Phone2Net>
   - NetConnect (repository `netshell-connect`): <https://github.com/theskysanctum/netshell-connect>
+  - Escapes (repository `netshell-escapes`): <https://github.com/theskysanctum/netshell-escapes>
 - **Home apps.** Tap **Add apps** to open a checklist of the phone's launchable apps. Tick the apps
   you want and tap **Done**. They appear in a list below the tiles, with the app icon on the right.
   - Tap an app to open it.
