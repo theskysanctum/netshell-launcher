@@ -5,26 +5,27 @@ A simple Android home screen for the NetShell family. The whole screen is one lo
 bridge to Android. Layout, colours and dialogs live in `android/assets`, so changes to the look
 need no native Android XML.
 
-It keeps Phone2Net and NetConnect as separate apps, with direct tiles at the top for Phone2Net,
-NetConnect and Escapes. Below the tiles are only the apps you add yourself. There is no app drawer.
+It keeps Phone2Net and NetConnect as separate apps. A NetStar banner sits at the top; tap it to
+open a short menu with Adapter (Phone2Net), Escapes and Remote (NetConnect). Below the banner are
+only the apps you add yourself. There is no app drawer.
 
 ## What it does
 
 - **Works as the home screen.** It declares the `HOME` role, so Android can use it in place of the
   stock launcher.
-- **Direct tiles.** The tiles open Phone2Net, NetConnect and Escapes. If an app is not installed,
-  its tile opens that app's release page. The Escapes tile opens the NetShell Escapes Android app
-  (`com.netshell.escapes`), which holds the HTML and video wallpaper library and applies them as
-  the phone wallpaper. The launcher does not copy their screens, status checks or pairing logic;
-  each app stays separate and handles its own work.
+- **NetStar menu.** Tap the NetStar banner at the top to open a menu in alphabetical order:
+  Adapter, Escapes, Remote. Adapter opens Phone2Net, Escapes opens the NetShell Escapes Android
+  app (`com.netshell.escapes`), and Remote opens NetConnect. If an app is not installed, its menu
+  item opens that app's release page. The launcher does not copy their screens, status checks or
+  pairing logic; each app stays separate and handles its own work.
   - Phone2Net: <https://github.com/theskysanctum/Phone2Net>
   - NetConnect (repository `netshell-connect`): <https://github.com/theskysanctum/netshell-connect>
   - Escapes (Android app `netshell-escapes-android`): <https://github.com/theskysanctum/netshell-escapes-android/releases/latest>
 - **Escapes wallpaper behind home.** While the NetShell Escapes live wallpaper is set as the phone
-  wallpaper, the home window turns transparent and the tiles, app rows and dialogs sit on it as
+  wallpaper, the home window turns transparent and the banner, app rows and dialogs sit on it as
   dark glass panels. With any other wallpaper the launcher stays dark and opaque.
 - **Home apps.** Tap **Add apps** to open a checklist of the phone's launchable apps. Tick the apps
-  you want and tap **Done**. They appear in a list below the tiles, with the app icon on the right.
+  you want and tap **Done**. They appear in a list below the banner, with the app icon on the right.
   - Tap an app to open it.
   - Long-press an app (hold about half a second) for **Remove from home**, **App info**, and
     **Uninstall** (user-installed apps only; Android asks you to confirm the uninstall).
@@ -52,7 +53,7 @@ adb install -r android/NetShellLauncher.apk
 
 Then press Home and choose **NetShell Launcher** as the default home app (Settings → Apps → Default
 apps → Home app on most phones). NetConnect, Phone2Net and NetShell Escapes are optional installs.
-Each top tile opens the app when it is installed, or the release page when it is not.
+Each NetStar menu item opens the app when it is installed, or the release page when it is not.
 
 ## Run on Windows (one step)
 
@@ -93,10 +94,11 @@ request and uploads the APK as the `netshell-launcher` artifact.
 
 ## Project layout
 
-- `android/assets/index.html` — the WebView page: header, two tiles, home apps list, modal root.
+- `android/assets/index.html` — the WebView page: NetStar banner, header, home apps list, modal root.
+- `android/assets/netstar.svg` — the NetStar banner picture.
 - `android/assets/style.css` — all layout and styling. Colours use CSS variables set by the theme.
 - `android/assets/theme.js` — the 128 palette colours and colour maths.
-- `android/assets/ui.js` — rendering, Add apps picker, theme picker, Settings, long-press menu.
+- `android/assets/ui.js` — rendering, NetStar menu, Add apps picker, theme picker, Settings, long-press menu.
 - `android/assets/data.js` — Android bridge calls, cached data, clock and startup.
 - `android/src/com/netshell/launcher/MainActivity.java` — WebView host and JavaScript bridge:
   cached app list with icons, pinned list storage, palette storage, tile launches, app info,
@@ -117,8 +119,8 @@ request and uploads the APK as the `netshell-launcher` artifact.
   `com.example.usbnetworkadapter` (Phone2Net's existing application ID); NetShell Escapes is
   queried as `com.netshell.escapes`.
 - When the current live wallpaper belongs to `com.netshell.escapes`, the launcher makes its
-  window transparent so the wallpaper shows behind the glass tiles (`show-wallpaper` class on the
-  page). It checks again every time Home is shown.
+  window transparent so the wallpaper shows behind the glass panels (`show-wallpaper` class on
+  the page). It checks again every time Home is shown.
 - The launcher opens each app through its normal launcher intent. It does not read another app's
   storage and does not need network permissions. The WebView loads only files from the APK's
   assets; web links open in the phone's browser.
