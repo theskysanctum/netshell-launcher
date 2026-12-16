@@ -1,26 +1,20 @@
 package com.netshell.launcher;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.content.pm.ActivityInfo;
-import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
-import android.graphics.Bitmap;
-import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.text.format.DateFormat;
-import android.util.Base64;
 import android.view.View;
-import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -29,27 +23,15 @@ import android.widget.Toast;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-
-import java.io.ByteArrayOutputStream;
-import java.text.Collator;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /**
  * NetShell Launcher as a single local WebView.
  *
- * <p>The screen is one HTML page in android/assets (index.html, style.css, app.js). This activity
- * only hosts it and gives the page a small bridge: the phone's launchable apps with their icons,
- * the pinned home apps, the saved theme colour, and the actions to open apps, tiles, Android app
- * info and the uninstall screen. Layout and styling live in CSS and JS, not in Android XML.
+ * <p>The screen is one HTML page in android/assets (index.html, style.css, theme.js, ui.js,
+ * data.js). This activity hosts it and answers the WebView bridge (LauncherBridge). The app list
+ * and icons live in AppCatalog and stay cached until a package changes.
  */
 public class MainActivity extends Activity {
 
@@ -64,11 +46,13 @@ public class MainActivity extends Activity {
     private static final String KEY_PINNED = "pinned_components";
     private static final String KEY_PALETTE = "palette";
     private static final String HOME_URL = "file:///android_asset/index.html";
-    private static final int ICON_PX = 72;
+    private static final int REQUEST_NOTIFICATIONS = 501;
+    private static final int TEST_NOTIFICATION_ID = 2001;
 
     private WebView webView;
     private SharedPreferences prefs;
-    private final Map<String, String> iconCache = new HashMap<>();
+    private AppCatalog catalog;
+    private BroadcastReceiver packageReceiver;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,6 +60,27 @@ public class MainActivity extends Activity {
         // A solid black window keeps the HOME window opaque when the user returns from an app.
         getWindow().setFormat(PixelFormat.OPAQUE);
         prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        catalog = new AppCatalog(this);
+        Notifications.ensureChannel(this);
+
+        // Installing, removing or updating any app drops the cached app list and icons.
+        packageReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                catalog.invalidate();
+            }
+        };
+        IntentFilter packageFilter = new IntentFilter();
+        packageFilter.addAction(Intent.ACTION_PACKAGE_ADDED);
+        packageFilter.addAction(Intent.ACTION_PACKAGE_REMOVED);
+        packageFilter.addAction(Intent.ACTION_PACKAGE_CHANGED);
+        packageFilter.addAction(Intent.ACTION_PACKAGE_REPLACED);
+        packageFilter.addDataScheme("package");
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(packageReceiver, packageFilter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(packageReceiver, packageFilter);
+        }
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.BLACK);
@@ -107,7 +112,7 @@ public class MainActivity extends Activity {
                 return handleUrl(Uri.parse(url));
             }
         });
-        webView.addJavascriptInterface(new Bridge(), "NetShell");
+        webView.addJavascriptInterface(new LauncherBridge(this), "NetShell");
 
         setContentView(webView);
         webView.loadUrl(HOME_URL);
@@ -154,9 +159,7 @@ public class MainActivity extends Activity {
         handleBack();
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
+    private void refreshPage() {
         if (webView != null) {
             webView.post(new Runnable() {
                 @Override
@@ -171,7 +174,27 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        refreshPage();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        refreshPage();
+    }
+
+    @Override
     protected void onDestroy() {
+        if (packageReceiver != null) {
+            try {
+                unregisterReceiver(packageReceiver);
+            } catch (Exception ignored) {
+                // Already unregistered.
+            }
+            packageReceiver = null;
+        }
         if (webView != null) {
             webView.removeJavascriptInterface("NetShell");
             webView.destroy();
@@ -181,274 +204,197 @@ public class MainActivity extends Activity {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Bridge called from app.js
+    // Helpers called by LauncherBridge
     // ---------------------------------------------------------------------------------------------
 
-    private final class Bridge {
+    AppCatalog catalog() {
+        return catalog;
+    }
 
-        @JavascriptInterface
-        public String getApps() {
-            return loadAppsJson();
+    List<String> readPinned() {
+        String raw = prefs.getString(KEY_PINNED, "");
+        List<String> list = new ArrayList<>();
+        if (raw == null || raw.isEmpty()) {
+            return list;
         }
-
-        @JavascriptInterface
-        public String getPinned() {
-            return new JSONArray(readPinned()).toString();
+        for (String line : raw.split("\n")) {
+            String key = line.trim();
+            if (!key.isEmpty() && !list.contains(key)
+                    && ComponentName.unflattenFromString(key) != null) {
+                list.add(key);
+            }
         }
+        return list;
+    }
 
-        @JavascriptInterface
-        public void setPinned(String joined) {
-            List<String> clean = new ArrayList<>();
-            if (joined != null) {
-                for (String line : joined.split("\n")) {
-                    String key = line.trim();
-                    if (key.isEmpty() || clean.contains(key)) {
-                        continue;
-                    }
-                    ComponentName component = ComponentName.unflattenFromString(key);
-                    if (component != null) {
-                        clean.add(key);
-                    }
+    void writePinned(String joined) {
+        List<String> clean = new ArrayList<>();
+        if (joined != null) {
+            for (String line : joined.split("\n")) {
+                String key = line.trim();
+                if (key.isEmpty() || clean.contains(key)) {
+                    continue;
+                }
+                if (ComponentName.unflattenFromString(key) != null) {
+                    clean.add(key);
                 }
             }
-            prefs.edit().putString(KEY_PINNED, joinLines(clean)).apply();
         }
-
-        @JavascriptInterface
-        public String getPalette() {
-            return prefs.getString(KEY_PALETTE, "");
-        }
-
-        @JavascriptInterface
-        public void setPalette(String hex) {
-            if (hex != null && hex.matches("^#[0-9a-fA-F]{6}$")) {
-                prefs.edit().putString(KEY_PALETTE, hex.toLowerCase()).apply();
+        StringBuilder raw = new StringBuilder();
+        for (String line : clean) {
+            if (raw.length() > 0) {
+                raw.append('\n');
             }
+            raw.append(line);
         }
+        prefs.edit().putString(KEY_PINNED, raw.toString()).apply();
+    }
 
-        @JavascriptInterface
-        public boolean isInstalled(String packageName) {
-            return isPackageInstalled(packageName);
-        }
+    String getSavedPalette() {
+        return prefs.getString(KEY_PALETTE, "");
+    }
 
-        @JavascriptInterface
-        public boolean is24Hour() {
-            return DateFormat.is24HourFormat(MainActivity.this);
-        }
-
-        @JavascriptInterface
-        public void openTile(String which) {
-            if ("phone2net".equals(which)) {
-                openAppOrRelease(PHONE2NET_PACKAGE, PHONE2NET_RELEASES);
-            } else if ("netconnect".equals(which)) {
-                openAppOrRelease(NETCONNECT_PACKAGE, NETCONNECT_RELEASES);
-            }
-        }
-
-        @JavascriptInterface
-        public void launchApp(final String key, final String label) {
-            final ComponentName component = ComponentName.unflattenFromString(key == null ? "" : key);
-            if (component == null) {
-                return;
-            }
-            final Intent intent = new Intent(Intent.ACTION_MAIN);
-            intent.addCategory(Intent.CATEGORY_LAUNCHER);
-            intent.setComponent(component);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        startActivity(intent);
-                    } catch (Exception error) {
-                        toast("Could not open " + (label == null ? "app" : label));
-                    }
-                }
-            });
-        }
-
-        @JavascriptInterface
-        public void appInfo(final String packageName, final String label) {
-            if (packageName == null || packageName.isEmpty()) {
-                return;
-            }
-            final Intent intent = new Intent(
-                    android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                    Uri.fromParts("package", packageName, null));
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        startActivity(intent);
-                    } catch (Exception error) {
-                        toast("Could not open " + (label == null ? "app" : label));
-                    }
-                }
-            });
-        }
-
-        @JavascriptInterface
-        public void uninstall(final String packageName, final String label) {
-            if (packageName == null || packageName.isEmpty()) {
-                return;
-            }
-            final Intent intent = new Intent(
-                    Intent.ACTION_DELETE,
-                    Uri.fromParts("package", packageName, null));
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        startActivity(intent);
-                    } catch (Exception error) {
-                        toast("Could not open " + (label == null ? "app" : label));
-                    }
-                }
-            });
-        }
-
-        @JavascriptInterface
-        public void toast(String message) {
-            final String text = message == null ? "" : message;
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    Toast.makeText(MainActivity.this, text, Toast.LENGTH_SHORT).show();
-                }
-            });
+    void savePalette(String hex) {
+        if (hex != null && hex.matches("^#[0-9a-fA-F]{6}$")) {
+            prefs.edit().putString(KEY_PALETTE, hex.toLowerCase()).apply();
         }
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // Apps, tiles, storage
-    // ---------------------------------------------------------------------------------------------
-
-    private String loadAppsJson() {
-        PackageManager packageManager = getPackageManager();
-        Intent launcher = new Intent(Intent.ACTION_MAIN);
-        launcher.addCategory(Intent.CATEGORY_LAUNCHER);
-
-        List<ResolveInfo> resolved;
-        try {
-            resolved = packageManager.queryIntentActivities(launcher, 0);
-        } catch (Exception error) {
-            resolved = Collections.emptyList();
-        }
-
-        final class Row {
-            final String key;
-            final String packageName;
-            final String activityName;
-            final String label;
-            final String icon;
-            final boolean system;
-
-            Row(String key, String packageName, String activityName, String label, String icon, boolean system) {
-                this.key = key;
-                this.packageName = packageName;
-                this.activityName = activityName;
-                this.label = label;
-                this.icon = icon;
-                this.system = system;
-            }
-        }
-
-        List<Row> rows = new ArrayList<>();
-        Set<String> seen = new HashSet<>();
-        String ownPackage = getPackageName();
-
-        for (ResolveInfo info : resolved) {
-            ActivityInfo activity = info.activityInfo;
-            if (activity == null || activity.packageName == null || activity.name == null) {
-                continue;
-            }
-            if (ownPackage.equals(activity.packageName)) {
-                continue;
-            }
-            String key = activity.packageName + "/" + activity.name;
-            if (!seen.add(key)) {
-                continue;
-            }
-
-            String label = "";
-            try {
-                CharSequence rawLabel = info.loadLabel(packageManager);
-                if (rawLabel != null) {
-                    label = rawLabel.toString().trim();
-                }
-            } catch (Exception ignored) {
-                // Fall back to the package name below.
-            }
-            if (label.isEmpty()) {
-                label = activity.packageName;
-            }
-
-            String icon = iconCache.get(key);
-            if (icon == null) {
-                try {
-                    icon = drawableToDataUrl(info.loadIcon(packageManager));
-                } catch (Exception error) {
-                    icon = "";
-                }
-                iconCache.put(key, icon);
-            }
-
-            boolean system = activity.applicationInfo != null
-                    && (activity.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
-
-            rows.add(new Row(key, activity.packageName, activity.name, label, icon, system));
-        }
-
-        final Collator collator = Collator.getInstance();
-        collator.setStrength(Collator.PRIMARY);
-        Collections.sort(rows, new Comparator<Row>() {
-            @Override
-            public int compare(Row left, Row right) {
-                int result = collator.compare(left.label, right.label);
-                if (result != 0) {
-                    return result;
-                }
-                return left.key.compareTo(right.key);
-            }
-        });
-
-        try {
-            JSONArray array = new JSONArray();
-            for (Row row : rows) {
-                JSONObject object = new JSONObject();
-                object.put("key", row.key);
-                object.put("package", row.packageName);
-                object.put("activity", row.activityName);
-                object.put("label", row.label);
-                object.put("icon", row.icon);
-                object.put("system", row.system);
-                array.put(object);
-            }
-            return array.toString();
-        } catch (Exception error) {
-            return "[]";
-        }
-    }
-
-    private String drawableToDataUrl(Drawable drawable) {
-        if (drawable == null) {
-            return "";
-        }
-        Bitmap bitmap = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(bitmap);
-        drawable.setBounds(0, 0, ICON_PX, ICON_PX);
-        drawable.draw(canvas);
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
-        return "data:image/png;base64,"
-                + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
-    }
-
-    private boolean isPackageInstalled(String packageName) {
+    boolean isPackageInstalled(String packageName) {
         if (packageName == null) {
             return false;
         }
         return getPackageManager().getLaunchIntentForPackage(packageName) != null;
+    }
+
+    void openTile(String which) {
+        if ("phone2net".equals(which)) {
+            openAppOrRelease(PHONE2NET_PACKAGE, PHONE2NET_RELEASES);
+        } else if ("netconnect".equals(which)) {
+            openAppOrRelease(NETCONNECT_PACKAGE, NETCONNECT_RELEASES);
+        }
+    }
+
+    void launchApp(String key, final String label) {
+        final ComponentName component = ComponentName.unflattenFromString(key == null ? "" : key);
+        if (component == null) {
+            return;
+        }
+        final Intent intent = new Intent(Intent.ACTION_MAIN);
+        intent.addCategory(Intent.CATEGORY_LAUNCHER);
+        intent.setComponent(component);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    startActivity(intent);
+                } catch (Exception error) {
+                    showToast("Could not open " + (label == null ? "app" : label));
+                }
+            }
+        });
+    }
+
+    void appInfo(final String packageName, final String label) {
+        if (packageName == null || packageName.isEmpty()) {
+            return;
+        }
+        final Intent intent = new Intent(
+                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", packageName, null));
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    startActivity(intent);
+                } catch (Exception error) {
+                    showToast("Could not open " + (label == null ? "app" : label));
+                }
+            }
+        });
+    }
+
+    void uninstall(final String packageName, final String label) {
+        if (packageName == null || packageName.isEmpty()) {
+            return;
+        }
+        final Intent intent = new Intent(
+                Intent.ACTION_DELETE,
+                Uri.fromParts("package", packageName, null));
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    startActivity(intent);
+                } catch (Exception error) {
+                    showToast("Could not open " + (label == null ? "app" : label));
+                }
+            }
+        });
+    }
+
+    void showToast(final String message) {
+        final String text = message == null ? "" : message;
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                Toast.makeText(MainActivity.this, text, Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    requestPermissions(
+                            new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                            REQUEST_NOTIFICATIONS);
+                }
+            });
+        } else {
+            openNotificationSettings();
+        }
+    }
+
+    void openNotificationSettings() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Intent intent = new Intent(
+                            android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                    intent.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName());
+                    startActivity(intent);
+                } catch (Exception error) {
+                    try {
+                        startActivity(new Intent(
+                                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.fromParts("package", getPackageName(), null)));
+                    } catch (Exception ignored) {
+                        showToast("Could not open notification settings");
+                    }
+                }
+            }
+        });
+    }
+
+    void sendTestNotification() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (!Notifications.canPost(MainActivity.this)) {
+                    showToast("Turn on notifications first.");
+                    return;
+                }
+                Notifications.post(MainActivity.this, "NetShell",
+                        "Test notification from NetShell Launcher.", TEST_NOTIFICATION_ID);
+            }
+        });
     }
 
     private void openAppOrRelease(final String packageName, final String releasesUrl) {
@@ -482,38 +428,7 @@ public class MainActivity extends Activity {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (Exception error) {
-            toast("No app found to open the link");
+            showToast("No app found to open the link");
         }
-    }
-
-    private void toast(String message) {
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
-    }
-
-    private List<String> readPinned() {
-        String raw = prefs.getString(KEY_PINNED, "");
-        List<String> list = new ArrayList<>();
-        if (raw == null || raw.isEmpty()) {
-            return list;
-        }
-        for (String line : raw.split("\n")) {
-            String key = line.trim();
-            if (!key.isEmpty() && !list.contains(key)
-                    && ComponentName.unflattenFromString(key) != null) {
-                list.add(key);
-            }
-        }
-        return list;
-    }
-
-    private static String joinLines(List<String> list) {
-        StringBuilder raw = new StringBuilder();
-        for (String line : list) {
-            if (raw.length() > 0) {
-                raw.append('\n');
-            }
-            raw.append(line);
-        }
-        return raw.toString();
     }
 }
