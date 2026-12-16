@@ -195,6 +195,7 @@
     NS.els.settingsButton = NS.$('settingsButton');
     NS.els.phone2netTile = NS.$('phone2netTile');
     NS.els.netconnectTile = NS.$('netconnectTile');
+    NS.els.escapesTile = NS.$('escapesTile');
     NS.els.phone2netSubtitle = NS.$('phone2netSubtitle');
     NS.els.netconnectSubtitle = NS.$('netconnectSubtitle');
     NS.els.addAppsButton = NS.$('addAppsButton');
