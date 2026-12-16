@@ -7,6 +7,7 @@
   NS.state = {
     palette: NS.DEFAULT_PALETTE,
     apps: [],
+    appsVersion: -1,
     pinned: [],
     phone2netInstalled: false,
     netconnectInstalled: false,
@@ -24,25 +25,46 @@
     return window.NetShell || null;
   };
 
+  /**
+   * Reads the bridge only when something changed. The Android side caches the app list and icons
+   * and bumps its version when a package is added, removed or replaced; the page keeps the parsed
+   * apps and the rendered rows otherwise.
+   */
   NS.refreshData = function () {
     var state = NS.state;
     var api = NS.bridge();
+    var result = {
+      appsChanged: false,
+      pinnedChanged: false,
+      tilesChanged: false,
+      paletteChanged: false
+    };
     if (!api) {
-      return;
+      return result;
     }
 
-    var apps = [];
+    var version = -1;
     try {
-      apps = JSON.parse(api.getApps() || '[]');
+      version = api.getAppsVersion ? api.getAppsVersion() : -1;
     } catch (error) {
-      apps = [];
+      version = -1;
     }
-    if (!Array.isArray(apps)) {
-      apps = [];
+    if (version !== state.appsVersion) {
+      var apps = [];
+      try {
+        apps = JSON.parse(api.getApps() || '[]');
+      } catch (error) {
+        apps = [];
+      }
+      if (!Array.isArray(apps)) {
+        apps = [];
+      }
+      state.apps = apps.filter(function (app) {
+        return app && typeof app.key === 'string' && typeof app.label === 'string';
+      });
+      state.appsVersion = version;
+      result.appsChanged = true;
     }
-    state.apps = apps.filter(function (app) {
-      return app && typeof app.key === 'string' && typeof app.label === 'string';
-    });
 
     var savedPinned = [];
     try {
@@ -67,17 +89,32 @@
     if (clean.length !== savedPinned.length) {
       api.setPinned(clean.join('\n'));
     }
-    state.pinned = clean;
+    var pinnedChanged = clean.length !== state.pinned.length ||
+      clean.some(function (key, index) {
+        return key !== state.pinned[index];
+      });
+    if (pinnedChanged) {
+      state.pinned = clean;
+      result.pinnedChanged = true;
+    }
 
+    var nowPhone2Net = false;
+    var nowNetConnect = false;
     try {
-      state.phone2netInstalled = !!api.isInstalled(PHONE2NET_PACKAGE);
+      nowPhone2Net = !!api.isInstalled(PHONE2NET_PACKAGE);
     } catch (error) {
-      state.phone2netInstalled = false;
+      nowPhone2Net = false;
     }
     try {
-      state.netconnectInstalled = !!api.isInstalled(NETCONNECT_PACKAGE);
+      nowNetConnect = !!api.isInstalled(NETCONNECT_PACKAGE);
     } catch (error) {
-      state.netconnectInstalled = false;
+      nowNetConnect = false;
+    }
+    if (nowPhone2Net !== state.phone2netInstalled ||
+        nowNetConnect !== state.netconnectInstalled) {
+      state.phone2netInstalled = nowPhone2Net;
+      state.netconnectInstalled = nowNetConnect;
+      result.tilesChanged = true;
     }
 
     var savedPalette = '';
@@ -86,11 +123,15 @@
     } catch (error) {
       savedPalette = '';
     }
-    if (/^#[0-9a-fA-F]{6}$/.test(savedPalette)) {
-      state.palette = savedPalette.toLowerCase();
-    } else {
-      state.palette = NS.DEFAULT_PALETTE;
+    var nextPalette = /^#[0-9a-fA-F]{6}$/.test(savedPalette)
+      ? savedPalette.toLowerCase()
+      : NS.DEFAULT_PALETTE;
+    if (nextPalette !== state.palette) {
+      state.palette = nextPalette;
+      result.paletteChanged = true;
     }
+
+    return result;
   };
 
   NS.updateClock = function () {
@@ -116,12 +157,22 @@
     }
   };
 
+  /** Runs when Home is shown again: touch only the parts whose data changed. */
   function refreshAndRender() {
-    NS.refreshData();
-    NS.applyTheme(NS.state.palette, NS.els.backdrop);
-    NS.renderTiles();
-    NS.renderApps();
+    var changes = NS.refreshData();
+    if (changes.paletteChanged || changes.appsChanged) {
+      NS.applyTheme(NS.state.palette, NS.els.backdrop);
+    }
+    if (changes.tilesChanged) {
+      NS.renderTiles();
+    }
+    if (changes.appsChanged || changes.pinnedChanged) {
+      NS.renderApps();
+    }
     NS.updateClock();
+    if (NS.state.modal === 'settings' && NS.openSettingsModal) {
+      NS.openSettingsModal();
+    }
   }
 
   window.netshellOnResume = function () {
@@ -141,6 +192,7 @@
     NS.els.clock = NS.$('clock');
     NS.els.date = NS.$('date');
     NS.els.themeButton = NS.$('themeButton');
+    NS.els.settingsButton = NS.$('settingsButton');
     NS.els.phone2netTile = NS.$('phone2netTile');
     NS.els.netconnectTile = NS.$('netconnectTile');
     NS.els.phone2netSubtitle = NS.$('phone2netSubtitle');
@@ -160,7 +212,11 @@
     }
 
     NS.bindStatic();
-    refreshAndRender();
+    NS.refreshData();
+    NS.applyTheme(NS.state.palette, NS.els.backdrop);
+    NS.renderTiles();
+    NS.renderApps();
+    NS.updateClock();
     setInterval(NS.updateClock, 1000);
   }
 
