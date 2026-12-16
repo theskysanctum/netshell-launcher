@@ -10,6 +10,9 @@
          screen for another package. The system still asks the user to confirm the uninstall. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
+    <!-- Android 13 and newer asks the user before an app may post notifications. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Android 11 and newer hide other apps unless they are declared here. The two package names
          are the NetShell apps the top tiles check for; the intent query is what lets the Add apps
          picker list every launchable app on the phone. -->
@@ -51,6 +54,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Other NetShell apps or adb can push a notification with this broadcast. -->
+        <receiver
+            android:name=".NotificationReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.netshell.launcher.PUSH_NOTIFICATION" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>
