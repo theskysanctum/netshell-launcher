@@ -2,6 +2,8 @@ package com.netshell.launcher;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.WallpaperInfo;
+import android.app.WallpaperManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -11,10 +13,12 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.view.WindowManager;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -41,8 +45,9 @@ public class MainActivity extends Activity {
             "https://github.com/theskysanctum/netshell-connect/releases/latest";
     private static final String PHONE2NET_RELEASES =
             "https://github.com/theskysanctum/Phone2Net/releases/latest";
-    private static final String ESCAPES_PAGE =
-            "https://github.com/theskysanctum/netshell-escapes";
+    private static final String ESCAPES_PACKAGE = "com.netshell.escapes";
+    private static final String ESCAPES_RELEASES =
+            "https://github.com/theskysanctum/netshell-escapes-android/releases/latest";
 
     private static final String PREFS = "home";
     private static final String KEY_PINNED = "pinned_components";
@@ -55,6 +60,8 @@ public class MainActivity extends Activity {
     private SharedPreferences prefs;
     private AppCatalog catalog;
     private BroadcastReceiver packageReceiver;
+    private boolean wallpaperModeKnown = false;
+    private boolean escapesWallpaperActive = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -178,6 +185,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        applyWallpaperMode();
         refreshPage();
     }
 
@@ -269,13 +277,47 @@ public class MainActivity extends Activity {
         return getPackageManager().getLaunchIntentForPackage(packageName) != null;
     }
 
+    boolean isEscapesWallpaperActive() {
+        try {
+            WallpaperInfo info = WallpaperManager.getInstance(this).getWallpaperInfo();
+            return info != null && ESCAPES_PACKAGE.equals(info.getPackageName());
+        } catch (Exception error) {
+            return false;
+        }
+    }
+
+    /** Lets the phone wallpaper show through the home screen while an Escapes wallpaper is set. */
+    private void applyWallpaperMode() {
+        boolean active = isEscapesWallpaperActive();
+        if (wallpaperModeKnown && active == escapesWallpaperActive) {
+            return;
+        }
+        wallpaperModeKnown = true;
+        escapesWallpaperActive = active;
+        if (active) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
+            getWindow().setFormat(PixelFormat.TRANSLUCENT);
+            getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            if (webView != null) {
+                webView.setBackgroundColor(Color.TRANSPARENT);
+            }
+        } else {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
+            getWindow().setFormat(PixelFormat.OPAQUE);
+            getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
+            if (webView != null) {
+                webView.setBackgroundColor(Color.BLACK);
+            }
+        }
+    }
+
     void openTile(String which) {
         if ("phone2net".equals(which)) {
             openAppOrRelease(PHONE2NET_PACKAGE, PHONE2NET_RELEASES);
         } else if ("netconnect".equals(which)) {
             openAppOrRelease(NETCONNECT_PACKAGE, NETCONNECT_RELEASES);
         } else if ("escapes".equals(which)) {
-            openUrlExternally(ESCAPES_PAGE);
+            openAppOrRelease(ESCAPES_PACKAGE, ESCAPES_RELEASES);
         }
     }
 
