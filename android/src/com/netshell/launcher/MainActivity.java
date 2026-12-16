@@ -41,6 +41,8 @@ public class MainActivity extends Activity {
             "https://github.com/theskysanctum/netshell-connect/releases/latest";
     private static final String PHONE2NET_RELEASES =
             "https://github.com/theskysanctum/Phone2Net/releases/latest";
+    private static final String ESCAPES_PAGE =
+            "https://github.com/theskysanctum/netshell-escapes";
 
     private static final String PREFS = "home";
     private static final String KEY_PINNED = "pinned_components";
@@ -272,6 +274,8 @@ public class MainActivity extends Activity {
             openAppOrRelease(PHONE2NET_PACKAGE, PHONE2NET_RELEASES);
         } else if ("netconnect".equals(which)) {
             openAppOrRelease(NETCONNECT_PACKAGE, NETCONNECT_RELEASES);
+        } else if ("escapes".equals(which)) {
+            openUrlExternally(ESCAPES_PAGE);
         }
     }
 
@@ -327,8 +331,7 @@ public class MainActivity extends Activity {
             public void run() {
                 try {
                     startActivity(intent);
-                } catch (Exception error) {
-                    showToast("Could not open " + (label == null ? "app" : label));
+                } catch (Exception ignored) {
                 }
             }
         });
