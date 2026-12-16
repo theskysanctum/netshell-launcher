@@ -331,7 +331,8 @@ public class MainActivity extends Activity {
             public void run() {
                 try {
                     startActivity(intent);
-                } catch (Exception ignored) {
+                } catch (Exception error) {
+                    showToast("Could not open " + (label == null ? "app" : label));
                 }
             }
         });
