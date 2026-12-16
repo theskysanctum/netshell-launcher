@@ -1,8 +1,12 @@
 # NetShell Launcher
 
-A simple Android home screen for the NetShell family. It keeps Phone2Net and NetConnect as separate
-apps, with a direct tile for each at the top. Below the tiles are only the apps you add yourself.
-There is no app drawer.
+A simple Android home screen for the NetShell family. The whole screen is one local WebView page
+(HTML, CSS and JavaScript packed in the APK); Java only hosts the WebView and provides a small
+bridge to Android. Layout, colours and dialogs live in `android/assets`, so changes to the look
+need no native Android XML.
+
+It keeps Phone2Net and NetConnect as separate apps, with a direct tile for each at the top. Below
+the tiles are only the apps you add yourself. There is no app drawer.
 
 ## What it does
 
@@ -16,15 +20,15 @@ There is no app drawer.
 - **Home apps.** Tap **Add apps** to open a checklist of the phone's launchable apps. Tick the apps
   you want and tap **Done**. They appear in a list below the tiles, with the app icon on the right.
   - Tap an app to open it.
-  - Long-press an app for **Remove from home**, **App info**, and **Uninstall** (user-installed
-    apps only; Android asks you to confirm the uninstall).
+  - Long-press an app (hold about half a second) for **Remove from home**, **App info**, and
+    **Uninstall** (user-installed apps only; Android asks you to confirm the uninstall).
   - Pinned apps are saved on the phone. If an app is removed from the phone, its row disappears
     from the home screen on the next refresh.
 - **Theme colour.** Tap the round mark in the header to pick one of NetShell's 128 theme colours
   (16 colour families, each in 8 tones). One colour sets the accent and a deeper secondary; the
   shades, glows and gradients come from that colour, and the backdrop stays black. The choice is
   saved on the phone.
-- **Clock and date** at the top.
+- **Clock and date** at the top. Back closes an open dialog, then stays on the home screen.
 
 ## Install
 
@@ -47,12 +51,13 @@ powershell -ExecutionPolicy Bypass -File scripts\setup-windows.ps1
 ```
 
 The script downloads JDK 17 and the Android SDK into `%LOCALAPPDATA%\NetShellLauncher`, installs
-`platforms;android-34`, `build-tools;34.0.0`, the emulator and an Android 14 x86_64 system image,
-builds the APK, creates an Android virtual device, opens a normal emulator window, installs the
-launcher and starts it. Run it again to rebuild and reopen the emulator. The first run needs an
-internet connection and a few hundred MB of disk space. The emulator needs CPU virtualization; if
-no hypervisor is found, the script tries to install Google's AEHD driver and Windows asks for
-administrator permission.
+`platform-tools`, `platforms;android-34`, `build-tools;34.0.0`, the emulator and an Android 14
+x86_64 system image, builds the APK, creates an Android virtual device, opens a normal emulator
+window, installs the launcher, unlocks it, sets NetShell Launcher as the emulator's home app and
+opens it. Run it again to rebuild and reopen the emulator. The first run needs an internet
+connection and about 1.8 GB of disk space. The emulator needs CPU virtualization; if no hypervisor
+is found, the script tries to install Google's AEHD driver and Windows asks for administrator
+permission.
 
 ## Build
 
@@ -66,22 +71,26 @@ bash scripts/build-android.sh
 ```
 
 The script uses `aapt2`, `javac`, `d8`, `zipalign` and `apksigner`, and writes
-`android/NetShellLauncher.apk`. If `android/debug.keystore` is missing, it creates the throwaway
-debug key (store and key password `android`) so later builds install over earlier ones. The key is
-not a secret and not a publisher identity.
+`android/NetShellLauncher.apk`. `aapt2 link -A android/assets` packs the WebView page into the
+APK. If `android/debug.keystore` is missing, the script creates the throwaway debug key (store and
+key pass `android`) so later builds install over earlier ones. The key is not a secret and not a
+publisher identity.
 
 The GitHub Actions workflow (`.github/workflows/apk.yml`) runs the same build on every push and pull
 request and uploads the APK as the `netshell-launcher` artifact.
 
 ## Project layout
 
-- `android/src/com/netshell/launcher/MainActivity.java` — home screen, direct tiles, pinned apps,
-  Add apps picker, theme picker and long-press actions.
-- `android/src/com/netshell/launcher/Theme.java` — NetShell's 128 palette colours and the derived
-  accent, secondary, shades and fills.
-- `android/res/` — layouts, dark NetShell theme, vectors and adaptive launcher icon.
+- `android/assets/index.html` — the WebView page: header, two tiles, home apps list, modal root.
+- `android/assets/style.css` — all layout and styling. Colours use CSS variables set by the theme.
+- `android/assets/theme.js` — the 128 palette colours and colour maths.
+- `android/assets/ui.js` — rendering, Add apps picker, theme picker and long-press menu.
+- `android/assets/data.js` — Android bridge calls, pinned data, clock and startup.
+- `android/src/com/netshell/launcher/MainActivity.java` — WebView host and JavaScript bridge:
+  app list with icons, pinned list storage, palette storage, tile launches, app info, uninstall.
 - `android/AndroidManifest.xml` — `HOME` role, launcher entry, package visibility for the two
   NetShell apps and the permission that opens the system uninstall screen.
+- `android/res/` — app icon, dark window style and colours. No native screen layouts.
 - `scripts/build-android.sh` — SDK-only build script.
 - `scripts/setup-windows.ps1` — one-step Windows setup: installs JDK, Android SDK and emulator,
   builds the APK and opens the launcher in an emulator window.
@@ -92,5 +101,9 @@ request and uploads the APK as the `netshell-launcher` artifact.
 - NetConnect is queried as `com.netshell.netconnect`; Phone2Net is queried as
   `com.example.usbnetworkadapter` (Phone2Net's existing application ID).
 - The launcher opens each app through its normal launcher intent. It does not read another app's
-  storage and does not need network permissions.
-- Pinned home apps are stored in the launcher's own preferences as component names.
+  storage and does not need network permissions. The WebView loads only files from the APK's
+  assets; web links open in the phone's browser.
+- Pinned home apps and the theme colour are stored in the launcher's own preferences (`home`).
+- The WebView bridge is exposed as `window.NetShell`. Methods: `getApps`, `getPinned`, `setPinned`,
+  `getPalette`, `setPalette`, `isInstalled`, `is24Hour`, `openTile`, `launchApp`, `appInfo`,
+  `uninstall`, `toast`.

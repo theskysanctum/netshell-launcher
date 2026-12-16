@@ -63,6 +63,7 @@ echo "resources"
   -I "$PLATFORM" \
   --manifest android/AndroidManifest.xml \
   --java "$OUT/gen" \
+  -A android/assets \
   --min-sdk-version 26 \
   --target-sdk-version 34 \
   "$OUT/res.zip"
