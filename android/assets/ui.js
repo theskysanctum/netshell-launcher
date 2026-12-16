@@ -443,6 +443,12 @@
         api.openTile('netconnect');
       }
     });
+    els().escapesTile.addEventListener('click', function () {
+      var api = NS.bridge();
+      if (api) {
+        api.openTile('escapes');
+      }
+    });
   }
 
   NS.renderTiles = renderTiles;
