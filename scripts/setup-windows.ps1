@@ -58,7 +58,7 @@ function Get-ZipFile([string]$Url, [string]$Dest, [string]$Label) {
         Write-Host "Downloading $Label (attempt $attempt of 3)"
         try {
             if (Test-Path $curl) {
-                & $curl -f -L --retry 2 --retry-delay 2 --connect-timeout 30 -o $part $Url
+                & $curl -f -L --retry 2 --retry-delay 2 --connect-timeout 30 --speed-limit 10000 --speed-time 30 -o $part $Url
                 if ($LASTEXITCODE -ne 0) { throw "curl failed with exit code $LASTEXITCODE" }
             } else {
                 Invoke-WebRequest -Uri $Url -OutFile $part -UseBasicParsing
@@ -115,11 +115,30 @@ $androidJar = Join-Path $SdkDir 'platforms\android-34\android.jar'
 $buildToolsDir = Join-Path $SdkDir "build-tools\$BuildTools"
 $imageDir = Join-Path $SdkDir 'system-images\android-34\default\x86_64'
 
+function Install-SdkPackage([string]$Package, [string]$CheckPath, [string]$SizeHint) {
+    if (Test-Path $CheckPath) { return }
+    for ($attempt = 1; $attempt -le 2; $attempt++) {
+        if ($attempt -eq 1) {
+            Write-Host "Installing $Package ($SizeHint)..."
+        } else {
+            Write-Host "Installing $Package again (attempt 2 of 2)..."
+        }
+        & $sdkManager "--sdk_root=$SdkDir" $Package
+        if ($LASTEXITCODE -eq 0 -and (Test-Path $CheckPath)) { return }
+        Write-Host "$Package did not finish. It will be tried again." -ForegroundColor Yellow
+    }
+    throw "Could not install the SDK package $Package."
+}
+
 if (-not (Test-Path $androidJar) -or -not (Test-Path (Join-Path $buildToolsDir 'aapt2.exe')) -or -not (Test-Path $adb) -or -not (Test-Path $emulator) -or -not (Test-Path $imageDir)) {
     Write-Step 'Installing Android SDK packages'
     $answers = (1..40 | ForEach-Object { 'y' }) -join "`n"
     $answers | & $sdkManager "--sdk_root=$SdkDir" --licenses | Out-Null
-    Invoke-Native $sdkManager @("--sdk_root=$SdkDir", 'platform-tools', 'platforms;android-34', "build-tools;$BuildTools", 'emulator', $SystemImage)
+    Install-SdkPackage 'platform-tools' $adb 'about 10 MB'
+    Install-SdkPackage 'platforms;android-34' $androidJar 'about 60 MB'
+    Install-SdkPackage "build-tools;$BuildTools" (Join-Path $buildToolsDir 'aapt2.exe') 'about 55 MB'
+    Install-SdkPackage 'emulator' $emulator 'about 400 MB'
+    Install-SdkPackage $SystemImage $imageDir 'about 1.2 GB'
 }
 
 Write-Step 'Building NetShell Launcher'
