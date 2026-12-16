@@ -30,22 +30,65 @@ function Invoke-Native([string]$FilePath, [string[]]$Arguments) {
 }
 
 New-Item -ItemType Directory -Force -Path $ToolsRoot, $Downloads | Out-Null
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+function Test-Zip([string]$Path) {
+    if (-not (Test-Path $Path)) { return $false }
+    if ((Get-Item $Path).Length -lt 1000000) { return $false }
+    try {
+        $archive = [System.IO.Compression.ZipFile]::OpenRead($Path)
+        $count = $archive.Entries.Count
+        $archive.Dispose()
+        return ($count -gt 0)
+    } catch {
+        return $false
+    }
+}
+
+function Get-ZipFile([string]$Url, [string]$Dest, [string]$Label) {
+    if (Test-Zip $Dest) { return }
+    if (Test-Path $Dest) {
+        Write-Host "The saved $Label file is not a valid zip. Removing it and downloading again."
+        Remove-Item -Force $Dest
+    }
+    $curl = Join-Path $env:SystemRoot 'System32\curl.exe'
+    $part = "$Dest.part"
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        if (Test-Path $part) { Remove-Item -Force $part }
+        Write-Host "Downloading $Label (attempt $attempt of 3)"
+        try {
+            if (Test-Path $curl) {
+                & $curl -f -L --retry 2 --retry-delay 2 --connect-timeout 30 -o $part $Url
+                if ($LASTEXITCODE -ne 0) { throw "curl failed with exit code $LASTEXITCODE" }
+            } else {
+                Invoke-WebRequest -Uri $Url -OutFile $part -UseBasicParsing
+            }
+            if (Test-Zip $part) {
+                Move-Item -Force -Path $part -Destination $Dest
+                return
+            }
+            Write-Host "The downloaded $Label file is not a valid zip."
+        } catch {
+            Write-Host "Download failed: $($_.Exception.Message)"
+        }
+    }
+    throw "Could not download $Label. Check the internet connection and run the script again."
+}
 
 Write-Step 'Java 17'
 $javac = Join-Path $JdkDir 'bin\javac.exe'
 if (-not (Test-Path $javac)) {
     $jdkZip = Join-Path $Downloads 'jdk17.zip'
-    if (-not (Test-Path $jdkZip)) {
-        Write-Host 'Downloading Eclipse Temurin JDK 17 (about 190 MB)'
-        Invoke-WebRequest -Uri 'https://api.adoptium.net/v3/binary/latest/17/ga/windows/x64/jdk/hotspot/normal/eclipse' -OutFile $jdkZip -UseBasicParsing
-    }
+    Get-ZipFile 'https://api.adoptium.net/v3/binary/latest/17/ga/windows/x64/jdk/hotspot/normal/eclipse' $jdkZip 'Eclipse Temurin JDK 17 (about 190 MB)'
     $temp = Join-Path $Downloads 'jdk-unpack'
     if (Test-Path $temp) { Remove-Item -Recurse -Force $temp }
-    Expand-Archive -Path $jdkZip -DestinationPath $temp -Force
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($jdkZip, $temp)
     $inner = Get-ChildItem -Path $temp -Directory | Select-Object -First 1
+    if (-not $inner) { throw 'The JDK download has an unexpected layout.' }
     if (Test-Path $JdkDir) { Remove-Item -Recurse -Force $JdkDir }
     Move-Item -Path $inner.FullName -Destination $JdkDir
     Remove-Item -Recurse -Force $temp
+    if (-not (Test-Path $javac)) { throw 'JDK 17 was unpacked but javac.exe is missing.' }
 }
 $env:JAVA_HOME = $JdkDir
 $env:PATH = "$JdkDir\bin;$env:PATH"
@@ -54,13 +97,10 @@ Write-Step 'Android SDK tools'
 $sdkManager = Join-Path $SdkDir 'cmdline-tools\latest\bin\sdkmanager.bat'
 if (-not (Test-Path $sdkManager)) {
     $cmdZip = Join-Path $Downloads 'commandlinetools-win.zip'
-    if (-not (Test-Path $cmdZip)) {
-        Write-Host 'Downloading Android command-line tools (about 140 MB)'
-        Invoke-WebRequest -Uri 'https://dl.google.com/android/repository/commandlinetools-win-13114758_latest.zip' -OutFile $cmdZip -UseBasicParsing
-    }
+    Get-ZipFile 'https://dl.google.com/android/repository/commandlinetools-win-13114758_latest.zip' $cmdZip 'Android command-line tools (about 140 MB)'
     $temp = Join-Path $Downloads 'cmdline-unpack'
     if (Test-Path $temp) { Remove-Item -Recurse -Force $temp }
-    Expand-Archive -Path $cmdZip -DestinationPath $temp -Force
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($cmdZip, $temp)
     $latest = Join-Path $SdkDir 'cmdline-tools\latest'
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $latest) | Out-Null
     if (Test-Path $latest) { Remove-Item -Recurse -Force $latest }
