@@ -1,11 +1,11 @@
-package com.netshell.launcher;
+package com.netstar.launcher;
 
 import android.text.format.DateFormat;
 import android.webkit.JavascriptInterface;
 
 import org.json.JSONArray;
 
-/** The methods the WebView page can call through {@code window.NetShell}. */
+/** The methods the WebView page can call through {@code window.NetStar}. */
 final class LauncherBridge {
 
     private final MainActivity host;

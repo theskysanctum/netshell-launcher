@@ -1,4 +1,4 @@
-# Installs everything NetShell Launcher needs on Windows, builds the APK, starts a normal Android
+# Installs everything NetStar Launcher needs on Windows, builds the APK, starts a normal Android
 # emulator window and opens the launcher in it. No administrator rights are needed unless the
 # emulator hardware acceleration driver (AEHD) must be installed.
 #
@@ -9,11 +9,11 @@ $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-$ToolsRoot = Join-Path $env:LOCALAPPDATA 'NetShellLauncher'
+$ToolsRoot = Join-Path $env:LOCALAPPDATA 'NetStarLauncher'
 $JdkDir = Join-Path $ToolsRoot 'jdk17'
 $SdkDir = Join-Path $ToolsRoot 'android-sdk'
 $Downloads = Join-Path $ToolsRoot 'downloads'
-$AvdName = 'netshell_test'
+$AvdName = 'netstar_test'
 $SystemImage = 'system-images;android-34;default;x86_64'
 $BuildTools = '34.0.0'
 
@@ -141,7 +141,7 @@ if (-not (Test-Path $androidJar) -or -not (Test-Path (Join-Path $buildToolsDir '
     Install-SdkPackage $SystemImage $imageDir 'about 1.2 GB'
 }
 
-Write-Step 'Building NetShell Launcher'
+Write-Step 'Building NetStar Launcher'
 $out = Join-Path $RepoRoot 'android\build'
 $gen = Join-Path $out 'gen'
 $classes = Join-Path $out 'classes'
@@ -179,9 +179,9 @@ Invoke-Native (Join-Path $buildToolsDir 'zipalign.exe') @('-f', '-p', '4', $unsi
 
 $keystore = Join-Path $RepoRoot 'android\debug.keystore'
 if (-not (Test-Path $keystore)) {
-    Invoke-Native (Join-Path $JdkDir 'bin\keytool.exe') @('-genkeypair', '-noprompt', '-keystore', $keystore, '-storepass', 'android', '-keypass', 'android', '-alias', 'androiddebugkey', '-keyalg', 'RSA', '-keysize', '2048', '-validity', '10000', '-dname', 'CN=NetShell Launcher, O=NetShell')
+    Invoke-Native (Join-Path $JdkDir 'bin\keytool.exe') @('-genkeypair', '-noprompt', '-keystore', $keystore, '-storepass', 'android', '-keypass', 'android', '-alias', 'androiddebugkey', '-keyalg', 'RSA', '-keysize', '2048', '-validity', '10000', '-dname', 'CN=NetStar Launcher, O=NetStar')
 }
-$apk = Join-Path $RepoRoot 'android\NetShellLauncher.apk'
+$apk = Join-Path $RepoRoot 'android\NetStarLauncher.apk'
 $apksignerJar = Join-Path $buildToolsDir 'lib\apksigner.jar'
 Invoke-Native $java @('-jar', $apksignerJar, 'sign', '--ks', $keystore, '--ks-pass', 'pass:android', '--key-pass', 'pass:android', '--out', $apk, $aligned)
 Invoke-Native $java @('-jar', $apksignerJar, 'verify', $apk)
@@ -256,18 +256,18 @@ if (-not $booted) {
 }
 Start-Sleep -Seconds 2
 
-Write-Step 'Installing NetShell Launcher'
+Write-Step 'Installing NetStar Launcher'
 Invoke-Native $adb @('-e', 'install', '-r', $apk)
 & $adb -e shell wm dismiss-keyguard | Out-Null
-# Make NetShell Launcher the emulator's home app, so Home opens it instead of the stock launcher.
-& $adb -e shell cmd role add-role-holder android.app.role.HOME com.netshell.launcher | Out-Null
+# Make NetStar Launcher the emulator's home app, so Home opens it instead of the stock launcher.
+& $adb -e shell cmd role add-role-holder android.app.role.HOME com.netstar.launcher | Out-Null
 if ($LASTEXITCODE -ne 0) {
-    & $adb -e shell cmd package set-home-activity com.netshell.launcher/.MainActivity | Out-Null
+    & $adb -e shell cmd package set-home-activity com.netstar.launcher/.MainActivity | Out-Null
 }
-Invoke-Native $adb @('-e', 'shell', 'am', 'start', '-n', 'com.netshell.launcher/.MainActivity')
+Invoke-Native $adb @('-e', 'shell', 'am', 'start', '-n', 'com.netstar.launcher/.MainActivity')
 Start-Sleep -Seconds 2
 & $adb -e shell input keyevent KEYCODE_HOME | Out-Null
 
 Write-Host ''
-Write-Host 'NetShell Launcher is open in the emulator window.' -ForegroundColor Green
+Write-Host 'NetStar Launcher is open in the emulator window.' -ForegroundColor Green
 Write-Host 'Run this script again any time to rebuild and reopen it.'

@@ -18,7 +18,7 @@
   };
 
   NS.bridge = function () {
-    return window.NetShell || null;
+    return window.NetStar || null;
   };
 
   /**
@@ -169,11 +169,11 @@
     }
   }
 
-  window.netshellOnResume = function () {
+  window.netstarOnResume = function () {
     refreshAndRender();
   };
 
-  window.netshellHandleBack = function () {
+  window.netstarHandleBack = function () {
     if (NS.state.modal) {
       NS.closeModal();
       return true;

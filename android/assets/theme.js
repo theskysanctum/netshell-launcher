@@ -5,7 +5,7 @@ window.NS = window.NS || {};
 
   NS.DEFAULT_PALETTE = '#38bdf8';
 
-  // NetShell's 128 palette colours: 16 colour families, each in 8 tones from pale to deep.
+  // NetStar's 128 palette colours: 16 colour families, each in 8 tones from pale to deep.
   NS.PALETTES = [
     '#db94a0', '#de7284', '#e44e67', '#ea2a4a', '#df1637', '#c31331', '#a5132b', '#871226',
     '#dc9d93', '#e07f70', '#e7604b', '#ed4126', '#e22e12', '#c62810', '#a72410', '#892010',

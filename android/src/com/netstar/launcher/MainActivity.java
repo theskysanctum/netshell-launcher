@@ -1,4 +1,4 @@
-package com.netshell.launcher;
+package com.netstar.launcher;
 
 import android.Manifest;
 import android.app.Activity;
@@ -31,7 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * NetShell Launcher as a single local WebView.
+ * NetStar Launcher as a single local WebView.
  *
  * <p>The screen is one HTML page in android/assets (index.html, style.css, theme.js, ui.js,
  * data.js). This activity hosts it and answers the WebView bridge (LauncherBridge). The app list
@@ -39,15 +39,15 @@ import java.util.List;
  */
 public class MainActivity extends Activity {
 
-    private static final String NETCONNECT_PACKAGE = "com.netshell.netconnect";
-    private static final String PHONE2NET_PACKAGE = "com.example.usbnetworkadapter";
-    private static final String NETCONNECT_RELEASES =
-            "https://github.com/theskysanctum/netshell-connect/releases/latest";
-    private static final String PHONE2NET_RELEASES =
-            "https://github.com/theskysanctum/Phone2Net/releases/latest";
-    private static final String ESCAPES_PACKAGE = "com.netshell.escapes";
+    private static final String NETSTAR_REMOTE_PACKAGE = "com.netstar.remote";
+    private static final String NETSTAR_ADAPT_PACKAGE = "com.netstar.adapt";
+    private static final String NETSTAR_REMOTE_RELEASES =
+            "https://github.com/theskysanctum/netstar-remote/releases/latest";
+    private static final String NETSTAR_ADAPT_RELEASES =
+            "https://github.com/theskysanctum/netstar-adapt/releases/latest";
+    private static final String ESCAPES_PACKAGE = "com.netstar.escapes";
     private static final String ESCAPES_RELEASES =
-            "https://github.com/theskysanctum/netshell-escapes-android/releases/latest";
+            "https://github.com/theskysanctum/netstar-escapes-android/releases/latest";
 
     private static final String PREFS = "home";
     private static final String KEY_PINNED = "pinned_components";
@@ -121,7 +121,7 @@ public class MainActivity extends Activity {
                 return handleUrl(Uri.parse(url));
             }
         });
-        webView.addJavascriptInterface(new LauncherBridge(this), "NetShell");
+        webView.addJavascriptInterface(new LauncherBridge(this), "NetStar");
 
         setContentView(webView);
         webView.loadUrl(HOME_URL);
@@ -158,7 +158,7 @@ public class MainActivity extends Activity {
     private void handleBack() {
         if (webView != null) {
             webView.evaluateJavascript(
-                    "window.netshellHandleBack && window.netshellHandleBack()", null);
+                    "window.netstarHandleBack && window.netstarHandleBack()", null);
         }
     }
 
@@ -175,7 +175,7 @@ public class MainActivity extends Activity {
                 public void run() {
                     if (webView != null) {
                         webView.evaluateJavascript(
-                                "window.netshellOnResume && window.netshellOnResume()", null);
+                                "window.netstarOnResume && window.netstarOnResume()", null);
                     }
                 }
             });
@@ -206,7 +206,7 @@ public class MainActivity extends Activity {
             packageReceiver = null;
         }
         if (webView != null) {
-            webView.removeJavascriptInterface("NetShell");
+            webView.removeJavascriptInterface("NetStar");
             webView.destroy();
             webView = null;
         }
@@ -312,10 +312,10 @@ public class MainActivity extends Activity {
     }
 
     void openTile(String which) {
-        if ("phone2net".equals(which)) {
-            openAppOrRelease(PHONE2NET_PACKAGE, PHONE2NET_RELEASES);
-        } else if ("netconnect".equals(which)) {
-            openAppOrRelease(NETCONNECT_PACKAGE, NETCONNECT_RELEASES);
+        if ("netstar-adapt".equals(which)) {
+            openAppOrRelease(NETSTAR_ADAPT_PACKAGE, NETSTAR_ADAPT_RELEASES);
+        } else if ("netstar-remote".equals(which)) {
+            openAppOrRelease(NETSTAR_REMOTE_PACKAGE, NETSTAR_REMOTE_RELEASES);
         } else if ("escapes".equals(which)) {
             openAppOrRelease(ESCAPES_PACKAGE, ESCAPES_RELEASES);
         }
@@ -437,8 +437,8 @@ public class MainActivity extends Activity {
                     showToast("Turn on notifications first.");
                     return;
                 }
-                Notifications.post(MainActivity.this, "NetShell",
-                        "Test notification from NetShell Launcher.", TEST_NOTIFICATION_ID);
+                Notifications.post(MainActivity.this, "NetStar",
+                        "Test notification from NetStar Launcher.", TEST_NOTIFICATION_ID);
             }
         });
     }

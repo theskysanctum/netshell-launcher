@@ -1,22 +1,22 @@
-package com.netshell.launcher;
+package com.netstar.launcher;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
 /**
- * Lets NetShell apps or adb push a notification to the launcher:
+ * Lets NetStar apps or adb push a notification to the launcher:
  *
  * <pre>
- * adb shell am broadcast -n com.netshell.launcher/.NotificationReceiver \
- *   -a com.netshell.launcher.PUSH_NOTIFICATION --es title NetShell --es text Connected
+ * adb shell am broadcast -n com.netstar.launcher/.NotificationReceiver \
+ *   -a com.netstar.launcher.PUSH_NOTIFICATION --es title NetStar --es text Connected
  * </pre>
  *
  * Notifications only appear when the user has allowed notifications in Settings.
  */
 public class NotificationReceiver extends BroadcastReceiver {
 
-    static final String ACTION_PUSH = "com.netshell.launcher.PUSH_NOTIFICATION";
+    static final String ACTION_PUSH = "com.netstar.launcher.PUSH_NOTIFICATION";
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -25,14 +25,14 @@ public class NotificationReceiver extends BroadcastReceiver {
         }
         String title = clean(intent.getStringExtra("title"));
         if (title == null) {
-            title = "NetShell";
+            title = "NetStar";
         }
         String text = clean(intent.getStringExtra("text"));
         if (text == null) {
             text = clean(intent.getStringExtra("message"));
         }
         if (text == null) {
-            text = "Notification from NetShell";
+            text = "Notification from NetStar";
         }
         int id = 2000 + (int) ((System.currentTimeMillis() / 1000L) % 100000);
         Notifications.post(context, title, text, id);

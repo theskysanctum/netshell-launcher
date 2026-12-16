@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Builds NetShell Launcher with the Android SDK's own tools, no Gradle: aapt2 for resources and the
+# Builds NetStar Launcher with the Android SDK's own tools, no Gradle: aapt2 for resources and the
 # manifest, javac for the sources, d8 for the dex, zipalign and apksigner for the finished APK.
 #
-# The APK lands in android/NetShellLauncher.apk. The SDK is looked for in ANDROID_HOME,
+# The APK lands in android/NetStarLauncher.apk. The SDK is looked for in ANDROID_HOME,
 # ANDROID_SDK_ROOT, then the usual per-user location that Android Studio and sdkmanager install into.
 
 set -euo pipefail
@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.."
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-${LOCALAPPDATA:-$HOME/Android/Sdk}}}"
 PLATFORM="$SDK/platforms/android-34/android.jar"
 OUT="android/build"
-APK="android/NetShellLauncher.apk"
+APK="android/NetStarLauncher.apk"
 
 # The newest installed build-tools. Build-tools 34 is the minimum this project names; newer ones are
 # used when present because older d8 builds cannot read the newest class files.
@@ -90,7 +90,7 @@ if [ ! -f "$KEYSTORE" ]; then
   "$KEYTOOL" -genkeypair -noprompt \
     -keystore "$KEYSTORE" -storepass android -keypass android \
     -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-    -dname "CN=NetShell Launcher, O=NetShell" > /dev/null 2>&1
+    -dname "CN=NetStar Launcher, O=NetStar" > /dev/null 2>&1
   echo "made $KEYSTORE"
 fi
 

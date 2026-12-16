@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dark only, like Phone2Net. There is no day/night variant on purpose. -->
-    <style name="Theme.NetShellLauncher" parent="@android:style/Theme.Material.NoActionBar">
+    <!-- Dark only, like NetStar Adapt. There is no day/night variant on purpose. -->
+    <style name="Theme.NetStarLauncher" parent="@android:style/Theme.Material.NoActionBar">
         <!-- A solid black window background keeps the HOME window opaque. The theme's glow layers
              are drawn inside the layout instead; putting a layer-list with translucent gradient
              layers here makes Android mark the whole window TRANSLUCENT and tint it after

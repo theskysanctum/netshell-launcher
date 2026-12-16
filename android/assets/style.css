@@ -191,7 +191,7 @@ button {
   justify-content: center;
 }
 
-.phone2net-icon {
+.netstar-adapt-icon {
   background: linear-gradient(315deg, var(--accent-fill), var(--accent));
 }
 
@@ -199,7 +199,7 @@ button {
   background: linear-gradient(315deg, var(--accent-fill), var(--accent));
 }
 
-.netstar-app-icon.netconnect-icon {
+.netstar-app-icon.netstar-remote-icon {
   background: rgba(var(--secondary-rgb), 0.35);
   border: 1px solid rgba(var(--accent-rgb), 0.55);
   padding: 9px;
@@ -212,7 +212,7 @@ button {
   display: block;
 }
 
-.netstar-app-icon.netconnect-icon svg path {
+.netstar-app-icon.netstar-remote-icon svg path {
   fill: currentColor;
 }
 

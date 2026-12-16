@@ -1,4 +1,4 @@
-package com.netshell.launcher;
+package com.netstar.launcher;
 
 import android.content.Context;
 import android.content.Intent;

@@ -14,8 +14,8 @@
   var NETSTAR_ITEMS = [
     {
       label: 'Adapter',
-      tile: 'phone2net',
-      icon: 'phone2net-icon',
+      tile: 'netstar-adapt',
+      icon: 'netstar-adapt-icon',
       svg: '<svg viewBox="0 0 24 24"><rect x="8.8" y="8.2" width="6.4" height="5.3" rx="0.8" fill="#ffffff"></rect><path d="M10.4 8.2V6.4M13.6 8.2V6.4M12 13.5V16.8" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" fill="none"></path></svg>'
     },
     {
@@ -26,8 +26,8 @@
     },
     {
       label: 'Remote',
-      tile: 'netconnect',
-      icon: 'netconnect-icon',
+      tile: 'netstar-remote',
+      icon: 'netstar-remote-icon',
       svg: '<svg viewBox="0 0 24 24"><path d="M13.68 3.36L6.72 13.44H11.04L9.6 20.88L17.28 10.08H12.48Z" fill="currentColor"></path></svg>'
     }
   ];
@@ -429,7 +429,7 @@
     title.textContent = 'Allow notifications';
     var hint = document.createElement('span');
     hint.className = 'settings-hint';
-    hint.textContent = 'Let NetShell show notifications pushed to this home screen.';
+    hint.textContent = 'Let NetStar show notifications pushed to this home screen.';
     text.appendChild(title);
     text.appendChild(hint);
 
@@ -455,7 +455,7 @@
     note.className = 'settings-note';
     note.textContent = enabled
       ? 'Notifications are on. Tap the switch to change them in Android settings.'
-      : 'Turn this on to allow notifications from NetShell and its apps.';
+      : 'Turn this on to allow notifications from NetStar and its apps.';
     parts.body.appendChild(note);
 
     var test = document.createElement('button');

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- NetShell's backdrop is always black; the accent comes from the picked theme colour in code.
+    <!-- NetStar's backdrop is always black; the accent comes from the picked theme colour in code.
          The accent here is the default before the saved theme is read. -->
     <color name="bg">#000000</color>
     <color name="card">#131519</color>

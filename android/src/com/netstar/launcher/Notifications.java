@@ -1,4 +1,4 @@
-package com.netshell.launcher;
+package com.netstar.launcher;
 
 import android.Manifest;
 import android.app.Notification;
@@ -10,10 +10,10 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
-/** Creates NetShell's notification channel and posts notices pushed to the launcher. */
+/** Creates NetStar's notification channel and posts notices pushed to the launcher. */
 final class Notifications {
 
-    static final String CHANNEL = "netshell";
+    static final String CHANNEL = "netstar";
 
     private Notifications() {
     }
@@ -24,8 +24,8 @@ final class Notifications {
             return;
         }
         NotificationChannel channel = new NotificationChannel(
-                CHANNEL, "NetShell", NotificationManager.IMPORTANCE_DEFAULT);
-        channel.setDescription("Notifications pushed to NetShell Launcher");
+                CHANNEL, "NetStar", NotificationManager.IMPORTANCE_DEFAULT);
+        channel.setDescription("Notifications pushed to NetStar Launcher");
         manager.createNotificationChannel(channel);
     }
 
@@ -56,7 +56,7 @@ final class Notifications {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         Notification notification = new Notification.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat_netshell)
+                .setSmallIcon(R.drawable.ic_stat_netstar)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))

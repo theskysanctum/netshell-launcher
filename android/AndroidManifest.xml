@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.netshell.launcher"
+    package="com.netstar.launcher"
     android:versionCode="1"
     android:versionName="1.0.0">
 
@@ -14,16 +14,16 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Android 11 and newer hide other apps unless they are declared here. The two package names
-         are the NetShell apps the top tiles check for; the intent query is what lets the Add apps
+         are the NetStar apps the top tiles check for; the intent query is what lets the Add apps
          picker list every launchable app on the phone. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
-        <package android:name="com.netshell.netconnect" />
-        <package android:name="com.example.usbnetworkadapter" />
-        <package android:name="com.netshell.escapes" />
+        <package android:name="com.netstar.remote" />
+        <package android:name="com.netstar.adapt" />
+        <package android:name="com.netstar.escapes" />
     </queries>
 
     <application
@@ -33,7 +33,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.NetShellLauncher">
+        android:theme="@style/Theme.NetStarLauncher">
 
         <!-- One activity is both the home screen and a normal launcher entry. Keeping the two
              filters separate lets Android treat the HOME role differently from the launcher icon. -->
@@ -56,12 +56,12 @@
             </intent-filter>
         </activity>
 
-        <!-- Other NetShell apps or adb can push a notification with this broadcast. -->
+        <!-- Other NetStar apps or adb can push a notification with this broadcast. -->
         <receiver
             android:name=".NotificationReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="com.netshell.launcher.PUSH_NOTIFICATION" />
+                <action android:name="com.netstar.launcher.PUSH_NOTIFICATION" />
             </intent-filter>
         </receiver>
     </application>
