@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NetShell Launcher</string>
+    <string name="brand_label">NETSHELL</string>
+
+    <!-- Direct tiles at the top of the home screen. -->
+    <string name="open_phone2net_desc">Open Phone2Net app or its download page</string>
+    <string name="open_netconnect_desc">Open NetConnect app or its download page</string>
+    <string name="tile_phone2net_sub">USB network sharing</string>
+    <string name="tile_netconnect_sub">Connect to your computer</string>
+    <string name="tile_not_installed">Not installed · Get app</string>
+
+    <!-- Theme colour picker. -->
+    <string name="theme_title">Theme colour</string>
+    <string name="change_theme_desc">Change theme colour</string>
+    <string name="theme_colour_desc">Theme colour %1$s</string>
+
+    <!-- Home apps and the Add apps picker. -->
+    <string name="home_apps_label">HOME APPS</string>
+    <string name="add_apps">Add apps</string>
+    <string name="add_apps_title">Add apps to your home screen</string>
+    <string name="done">Done</string>
+    <string name="no_apps_to_add">No other apps to add.</string>
+    <string name="empty_home_title">No home apps yet</string>
+    <string name="empty_home_hint">Tap Add apps to choose apps for this screen.</string>
+
+    <!-- Long press on a pinned app. -->
+    <string name="menu_remove_from_home">Remove from home</string>
+    <string name="menu_app_info">App info</string>
+    <string name="menu_uninstall">Uninstall</string>
+
+    <string name="toast_launch_failed">Could not open %1$s</string>
+    <string name="toast_no_browser">No app found to open the link</string>
+</resources>

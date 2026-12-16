@@ -1,0 +1,12 @@
+# Reference copies pulled from the sibling NetShell repositories while building.
+.reference/
+
+# Local Android build output.
+android/build/
+android/*.apk
+android/*.apk.idsig
+android/debug.keystore
+
+# Editors.
+.idea/
+*.iml
